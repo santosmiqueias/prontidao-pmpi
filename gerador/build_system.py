@@ -12,7 +12,11 @@ from mapas_extra import EXTRA as MAPA_EXTRA
 from fcc_esp import FCC_ESP
 from fcc_bas import FCC_BAS
 import random, re, hashlib
+from fcc_extra_esp import EXTRA_ESP
+from fcc_extra_bas import EXTRA_BAS
 FCC = {**FCC_ESP, **FCC_BAS}
+for _k, _v in {**EXTRA_ESP, **EXTRA_BAS}.items():
+    FCC[_k] = dict(FCC[_k], q=FCC[_k]["q"] + _v)
 ESPECIFICOS = {"pm", "cf", "penal", "especial", "adm"}
 
 def _ordenada(alts):
@@ -74,7 +78,9 @@ for mid, nome, desc, ids in MODULOS:
         out.append(dict(id=i, modulo=mid, titulo=a["titulo"], area=a["area"], base=a["base"], video=a["video"],
                         resumo=a["resumo"], pegadinhas=a["pegadinhas"], mapa=[[k, v] for k, v in a["mapa"].items()],
                         roteiro=" ".join(s[2] for s in a["slides"]),
-                        fcc=FCC[i]["fcc"], especifico=(mid in ESPECIFICOS), questoes=fcc_questoes(i)))
+                        fcc=FCC[i]["fcc"], especifico=(mid in ESPECIFICOS), questoes=fcc_questoes(i),
+                        revisao=([dict(t=t, c=c, r=r, a=[list(x) for x in arts]) for t, c, r, arts in a["q"]] if "q" in a else
+                                 [dict(t=t, c=c, r=R[i][k][0], a=[list(x) for x in R[i][k][1]]) for k, (t, c, e) in enumerate(Q.get(i, []))])))
 assert len(out) == len(aulas), (len(out), len(aulas))
 # nome da lei ao lado do número (não altera títulos, roteiro nem o texto literal dos artigos)
 def _mesclar_mapa(mapa, extras):
@@ -94,6 +100,9 @@ for x in out:
     x["pegadinhas"] = [nomear(t) for t in x["pegadinhas"]]
     x["mapa"] = [[nomear(k), [nomear(f) for f in v]] for k, v in x["mapa"]]
     x["fcc"] = nomear(x["fcc"])
+    for q in x["revisao"]:
+        q["t"], q["r"] = nomear(q["t"]), nomear(q["r"])
+        q["a"] = [[nomear(ref), txt] for ref, txt in q["a"]]
     for q in x["questoes"]:
         q["t"], q["r"] = nomear(q["t"]), nomear(q["r"])
         q["alts"] = [nomear(t) for t in q["alts"]]
