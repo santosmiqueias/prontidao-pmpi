@@ -102,6 +102,21 @@ h2 { font-weight:800; font-size:1.35rem; margin:36px 0 14px }
 .q .lei blockquote { margin:0 } .q .lei blockquote + blockquote { margin-top:12px; padding-top:12px; border-top:1px dashed var(--line) }
 .q .lei cite { display:block; font:700 .85rem var(--display); font-style:normal; color:var(--accent); margin-bottom:4px }
 .q .lei blockquote p { margin:0; font-family:Georgia,"Times New Roman",serif; font-size:.98rem; line-height:1.6 }
+.q .q-aula { margin:0 0 6px; font-size:.82rem; color:var(--muted) }
+.q .peso { font:700 .7rem var(--display); background:var(--gold-soft); color:var(--ink); border:1px solid var(--gold); border-radius:999px; padding:1px 8px; margin-left:4px }
+.q .enun { margin:0 0 12px }
+.q .alts { list-style:none; margin:0; padding:0; display:grid; gap:8px }
+.q .alts button { width:100%; display:flex; gap:12px; align-items:flex-start; text-align:left; border:1.5px solid var(--line); background:var(--bg); color:var(--ink); border-radius:10px; padding:10px 12px; font:inherit; line-height:1.45 }
+.q .alts button:hover:not(:disabled) { border-color:var(--accent) }
+.q .alts button:disabled { cursor:default }
+.q .alts .letra { flex:none; width:26px; height:26px; border-radius:50%; border:1.5px solid var(--line); display:grid; place-items:center; font:700 .82rem var(--display); background:var(--surface) }
+.q .alts button.gab { border-color:var(--ok); background:var(--ok-soft) } .q .alts button.gab .letra { background:var(--ok); border-color:var(--ok); color:#fff }
+.q .alts button.marcada { border-color:var(--bad); background:var(--bad-soft) } .q .alts button.marcada .letra { background:var(--bad); border-color:var(--bad); color:#fff }
+.q.certo, .q.errado { background:var(--surface) }
+.side { display:grid; gap:16px; min-width:0 }
+.fccbox { background:var(--surface); border:1px solid var(--line); border-left:5px solid var(--accent); border-radius:14px; padding:16px 20px }
+.fccbox h3 { font:800 1.05rem var(--display); margin:0 0 6px; color:var(--accent) }
+.fccbox p { margin:0 } .fccbox .peso-nota { margin-top:8px; font-size:.88rem; font-weight:600; color:var(--muted) }
 details.rot { margin-top:24px; border:1px solid var(--line); border-radius:12px; background:var(--surface); padding:12px 16px; max-width:74ch }
 details.rot summary { cursor:pointer; font-weight:600 }
 .foot { display:flex; gap:10px; flex-wrap:wrap; justify-content:space-between; margin-top:36px; padding-top:20px; border-top:1px solid var(--line) }
@@ -201,10 +216,10 @@ function viewInicio() {
     <div class="panel">
       <p class="eyebrow">Concurso PM-PI · Soldado</p>
       <h1>Seu caderno de estudo</h1>
-      <p class="muted">__NAULAS__ mini-aulas com vídeo, mapa mental, resumo, pegadinhas e __NQ__ questões de certo ou errado, feitas a partir dos textos oficiais das leis.</p>
+      <p class="muted">__NAULAS__ mini-aulas com vídeo, mapa mental, resumo e __NQ__ questões no estilo da FCC, a banca do concurso, com resolução e o texto da lei.</p>
       <div class="row" style="margin-top:16px">
         <a class="btn" href="#aula-${prox}">${s.feitas ? "Continuar" : "Começar"}: ${esc(byId[prox].titulo)}</a>
-        <a class="btn ghost" href="#simulado">Fazer simulado</a>
+        <a class="btn ghost" href="#simulado">Simulado FCC (40 questões)</a>
       </div>
     </div>
     <div class="panel">
@@ -240,14 +255,14 @@ function viewAula(a) {
   <p class="muted" style="margin:0">Base: ${esc(a.base)}</p>
   <div class="top2">
     <figure class="video" style="margin:0"><video controls preload="none" playsinline src="${a.video}"></video></figure>
-    <div class="peg"><h3>Pegadinhas de prova</h3><ul>${a.pegadinhas.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    <div class="side"><div class="fccbox"><h3>Como a FCC cobra</h3><p>${esc(a.fcc)}</p>${a.especifico ? '<p class="peso-nota">Conhecimento Específico: peso 2 na prova.</p>' : ""}</div><div class="peg"><h3>Pegadinhas de prova</h3><ul>${a.pegadinhas.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></div>
   </div>
   <h2>Mapa mental</h2>
   <div class="mapa"><div class="raiz">${esc(a.titulo)}</div><div class="ramos">${a.mapa.map(([k, v], j) =>
     `<div class="ramo r${j % 5}"><h4>${esc(k)}</h4><ul>${v.map(f => `<li>${esc(f)}</li>`).join("")}</ul></div>`).join("")}</div></div>
   <h2>Resumo</h2>
   <ol class="resumo">${a.resumo.map(x => `<li>${esc(x)}</li>`).join("")}</ol>
-  <h2>Questões: certo ou errado?</h2>
+  <h2>Questões no estilo FCC</h2>
   <div class="qs" id="qs"></div>
   <details class="rot"><summary>Roteiro da narração</summary><p class="muted">${esc(a.roteiro)}</p></details>
   <div class="foot">
@@ -256,33 +271,33 @@ function viewAula(a) {
     ${next ? `<a class="btn" href="#aula-${next}">Próxima →</a>` : `<a class="btn" href="#simulado">Fazer simulado →</a>`}
   </div>`;
   document.getElementById("done").onclick = () => { if (P.feitas[a.id]) delete P.feitas[a.id]; else P.feitas[a.id] = true; save(); viewAula(a); };
-  renderQs(document.getElementById("qs"), a.questoes.map((q, j) => ({ q, key: a.id + ":" + j })), true);
+  renderQs(document.getElementById("qs"), a.questoes.map((q, j) => ({ q, key: "fcc:" + a.id + ":" + j })), true);
 }
 
 function renderQs(box, list, keep) {
   box.innerHTML = "";
-  list.forEach(({ q, key }, n) => {
+  list.forEach(({ q, key, aula }, n) => {
     const d = document.createElement("div"); d.className = "q";
-    d.innerHTML = `<p><b>${n + 1}.</b> ${esc(q.t)}</p><div class="opts"><button data-v="1">Certo</button><button data-v="0">Errado</button></div>`;
-    const show = (v) => {
-      const ok = (v === q.c);
+    d.innerHTML = `${aula ? `<p class="q-aula">${esc(aula.titulo)}${aula.especifico ? ' <span class="peso">peso 2</span>' : ""}</p>` : ""}
+      <p class="enun"><b>${n + 1}.</b> ${esc(q.t).replace(/\n/g, "<br>")}</p>
+      <ol class="alts">${q.alts.map((x, k) => `<li><button data-k="${k}"><span class="letra">${"ABCDE"[k]}</span><span>${esc(x)}</span></button></li>`).join("")}</ol>`;
+    d.querySelectorAll(".alts button").forEach(b => b.onclick = () => {
+      const k = +b.dataset.k, ok = k === q.c;
       d.classList.add(ok ? "certo" : "errado");
-      d.querySelectorAll("button").forEach(b => b.disabled = true);
-      const fb = document.createElement("div"); fb.className = "fb";
+      d.querySelectorAll(".alts button").forEach((x, m) => { x.disabled = true; if (m === q.c) x.classList.add("gab"); });
+      if (!ok) b.classList.add("marcada");
+      const old = d.querySelector(".antes"); if (old) old.remove();
       const law = (q.a || []).map(([ref, txt]) => `<blockquote><cite>${esc(ref)}</cite><p>${esc(txt)}</p></blockquote>`).join("");
-      fb.innerHTML = `<p class="veredito"><b>${ok ? "Acertou." : "Errou."}</b> Gabarito: ${q.c ? "CERTO" : "ERRADO"}.</p>
-        <div class="resol"><span class="rot-lbl">Resolução</span><p>${esc(q.r || q.e)}</p></div>
+      const fb = document.createElement("div"); fb.className = "fb";
+      fb.innerHTML = `<p class="veredito"><b>${ok ? "Acertou." : "Errou."}</b> Gabarito: letra ${"ABCDE"[q.c]}.</p>
+        <div class="resol"><span class="rot-lbl">Resolução</span><p>${esc(q.r)}</p></div>
         ${law ? `<div class="lei"><span class="rot-lbl">O que diz a lei</span>${law}</div>` : ""}`;
       d.appendChild(fb);
-      return ok;
-    };
-    d.querySelectorAll("button").forEach(b => b.onclick = () => {
-      const ok = show(b.dataset.v === "1");
       P.resp[key] = ok; save();
-      if (box.onAnswer) box.onAnswer(ok);
+      if (box.onAnswer) box.onAnswer(ok, aula);
     });
-    if (keep && key in P.resp) { /* mostra que já respondeu, sem revelar de novo automaticamente */
-      const tag = document.createElement("p"); tag.className = "fb muted";
+    if (keep && key in P.resp) {
+      const tag = document.createElement("p"); tag.className = "fb muted antes";
       tag.textContent = P.resp[key] ? "Você já acertou esta antes." : "Você errou esta antes. Tente de novo.";
       d.appendChild(tag);
     }
@@ -290,40 +305,44 @@ function renderQs(box, list, keep) {
   });
 }
 
+function sortear(lista, n) {
+  const p = lista.slice();
+  for (let i = p.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
+  return p.slice(0, n);
+}
+
 function viewSimulado() {
-  const pool = [];
-  AULAS.forEach(a => a.questoes.forEach((q, j) => pool.push({ q, key: a.id + ":" + j, aula: a })));
-  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-  const sel = pool.slice(0, 20);
-  let feitas = 0, acertos = 0;
-  const hist = P.simulados.slice(-5).reverse();
+  const bas = [], esp = [];
+  AULAS.forEach(a => a.questoes.forEach((q, j) => (a.especifico ? esp : bas).push({ q, key: "fcc:" + a.id + ":" + j, aula: a })));
+  const sel = [...sortear(bas, 20), ...sortear(esp, 20)];
+  let feitas = 0, pts = 0, acB = 0, acE = 0;
+  const hist = P.simulados.filter(h => h.max).slice(-5).reverse();
   app.innerHTML = `
-  <p class="eyebrow">Simulado</p>
-  <h1>20 questões sorteadas de todas as aulas</h1>
-  <p class="muted">Responda todas para ver sua nota. Cada vez que você abre esta tela, sai um sorteio novo.</p>
-  ${hist.length ? `<p class="muted">Últimas notas: ${hist.map(h => `<b>${h.ac}/${h.n}</b>`).join(" · ")}</p>` : ""}
-  <div class="qs" id="qs" style="margin-top:18px"></div>
+  <p class="eyebrow">Simulado no formato FCC</p>
+  <h1>40 questões, como na prova de Soldado</h1>
+  <p class="muted">Questões 1 a 20: Conhecimentos Básicos (peso 1). Questões 21 a 40: Conhecimentos Específicos (peso 2). Nota máxima: 60 pontos. Tente fazer em até 2 horas, para sobrar tempo para a redação.</p>
+  ${hist.length ? `<p class="muted">Últimas notas: ${hist.map(h => `<b>${h.pts}/${h.max}</b>`).join(" · ")}</p>` : ""}
+  <h2>Conhecimentos Básicos</h2><div class="qs" id="qb"></div>
+  <h2>Conhecimentos Específicos</h2><div class="qs" id="qe"></div>
   <div class="panel" id="res" hidden style="margin-top:24px; max-width:80ch"></div>`;
-  const box = document.getElementById("qs");
-  renderQs(box, sel, false);
-  [...box.children].forEach((d, i) => {
-    const tag = document.createElement("p"); tag.className = "muted"; tag.style.cssText = "margin:0 0 6px;font-size:.82rem";
-    tag.textContent = sel[i].aula.titulo; d.prepend(tag);
-  });
-  box.onAnswer = (ok) => {
-    feitas++; if (ok) acertos++;
-    if (feitas === sel.length) {
-      P.simulados.push({ n: sel.length, ac: acertos, em: new Date().toISOString().slice(0, 10) }); P.simulados = P.simulados.slice(-20); save();
-      const r = document.getElementById("res"); r.hidden = false;
-      const erradas = [...new Set(sel.filter(s => P.resp[s.key] === false).map(s => s.aula.id))];
-      r.innerHTML = `<p class="eyebrow">Resultado</p><div class="score">${acertos}/${sel.length}</div>
-        <p>${acertos >= 16 ? "Ótimo resultado. Continue revisando." : acertos >= 12 ? "Bom caminho. Revise as aulas em que errou." : "Revise as aulas abaixo e tente outro simulado."}</p>
-        ${erradas.length ? `<p class="muted" style="margin-bottom:6px">Revise:</p><div class="row">${erradas.map(id => `<a class="btn ghost" href="#aula-${id}">${esc(byId[id].titulo)}</a>`).join("")}</div>` : ""}
-        <div class="row" style="margin-top:16px"><button class="btn" id="novo">Novo simulado</button></div>`;
-      document.getElementById("novo").onclick = () => { viewSimulado(); window.scrollTo(0, 0); };
-      r.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+  const qb = document.getElementById("qb"), qe = document.getElementById("qe");
+  renderQs(qb, sel.slice(0, 20), false);
+  renderQs(qe, sel.slice(20), false);
+  [...qe.querySelectorAll(".enun b")].forEach((b, i) => b.textContent = (21 + i) + ".");
+  const fim = () => {
+    P.simulados.push({ n: 40, pts, max: 60, acB, acE, em: new Date().toISOString().slice(0, 10) }); P.simulados = P.simulados.slice(-20); save();
+    const r = document.getElementById("res"); r.hidden = false;
+    const erradas = [...new Set(sel.filter(s => P.resp[s.key] === false).map(s => s.aula.id))];
+    r.innerHTML = `<p class="eyebrow">Resultado</p><div class="score">${pts}<span class="muted" style="font-size:1.4rem">/60</span></div>
+      <p>Básicos: <b>${acB}/20</b> acertos · Específicos: <b>${acE}/20</b> acertos (× 2 = ${acE * 2} pontos)</p>
+      <p>${pts >= 45 ? "Ótimo desempenho. Continue revisando a lei seca." : pts >= 33 ? "Bom caminho. Revise as aulas em que errou, começando pelas específicas." : "Revise as aulas abaixo, principalmente as de peso 2, e tente outro simulado."}</p>
+      ${erradas.length ? `<p class="muted" style="margin-bottom:6px">Revise:</p><div class="row">${erradas.map(id => `<a class="btn ghost" href="#aula-${id}">${esc(byId[id].titulo)}</a>`).join("")}</div>` : ""}
+      <div class="row" style="margin-top:16px"><button class="btn" id="novo">Novo simulado</button></div>`;
+    document.getElementById("novo").onclick = () => { viewSimulado(); window.scrollTo(0, 0); };
+    r.scrollIntoView({ behavior: "smooth", block: "start" });
   };
+  qb.onAnswer = ok => { feitas++; if (ok) { pts += 1; acB++; } if (feitas === 40) fim(); };
+  qe.onAnswer = ok => { feitas++; if (ok) { pts += 2; acE++; } if (feitas === 40) fim(); };
 }
 
 function viewPlano() {
@@ -334,6 +353,9 @@ function viewPlano() {
   <ol>
     <li><b>Siga a ordem dos módulos.</b> Comece pela Legislação da PM e pela Constituição: é o bloco que mais pesa na prova específica e o que mais se repete.</li>
     <li><b>Para cada aula:</b> assista ao vídeo (1 minuto), leia as pegadinhas, olhe o mapa mental, leia o resumo e responda às questões. Marque como estudada no final.</li>
+    <li><b>Jeito FCC:</b> a banca cobra muito a <b>letra da lei</b>, trocando uma palavra do artigo ("até" por "no mínimo", "permanente" por "temporário"). Leia o quadro "O que diz a lei" de cada resposta, mesmo quando acertar.</li>
+    <li><b>Peso 2 nos Específicos:</b> cada acerto em Legislação da PM e Noções de Direito vale o dobro. Priorize esses módulos e use o simulado de 40 questões para treinar o formato da prova.</li>
+    <li><b>Português na FCC:</b> treine substituição de palavras "sem prejuízo do sentido", crase, concordância com "haver" e com a partícula "se", e a vírgula entre sujeito e verbo, que são as pegadinhas mais comuns da banca.</li>
     <li><b>Ciclo diário:</b> 25 minutos de teoria, 50 minutos de questões da banca (provas anteriores da PM-PI), 10 minutos anotando os erros.</li>
     <li><b>Revisão espaçada:</b> refaça as questões das aulas em 1 dia, 7 dias e 30 dias. Use o simulado uma vez por semana.</li>
     <li><b>Lei seca:</b> as aulas resumem o essencial, mas a prova cobra o texto da lei. Leia os artigos citados na base de cada aula.</li>

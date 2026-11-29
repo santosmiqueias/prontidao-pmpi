@@ -1,6 +1,6 @@
 # Prontidão PM-PI
 
-Sistema de estudo para o concurso de **Soldado da Polícia Militar do Piauí**. Cobre todo o edital com 58 mini-aulas em 10 módulos: vídeo, mapa mental, resumo, pegadinhas de prova e 231 questões de certo ou errado com resolução comentada (e o texto da lei, quando houver), além de simulado e registro de progresso.
+Sistema de estudo para o concurso de **Soldado da Polícia Militar do Piauí**. Cobre todo o edital com 58 mini-aulas em 10 módulos: vídeo, mapa mental, resumo, pegadinhas, dica de "como a FCC cobra" e 174 questões no estilo da FCC (a banca do concurso), com 5 alternativas, resolução comentada e o texto da lei, além de um simulado de 40 questões no formato da prova (20 básicas com peso 1 e 20 específicas com peso 2) e registro de progresso.
 
 "Estar de prontidão" é estar pronto para a missão.
 
@@ -39,6 +39,8 @@ gerador/            conteúdo e scripts que geram tudo
   data3.py          resoluções completas (com artigos) das questões de data.py e data2.py
   data_pt.py, data_rlm.py, data_info.py, data_cg.py   módulos de Português, Matemática, Informática e Conhecimentos Gerais
   build_mod.py      gera os vídeos de um desses módulos
+  fcc_esp.py, fcc_bas.py   questões no estilo FCC (Específicos e Básicos)
+  leis.py           nome das leis citadas só pelo número
   build_media.py    gera slides, narração e vídeos das aulas de data.py
   build_new.py      gera os vídeos das aulas de data2.py
   build_system.py   monta o index.html a partir do template

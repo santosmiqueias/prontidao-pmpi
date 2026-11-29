@@ -8,6 +8,33 @@ from data_rlm import AULAS_RLM
 from data_info import AULAS_INFO
 from data_cg import AULAS_CG
 from leis import nomear
+from fcc_esp import FCC_ESP
+from fcc_bas import FCC_BAS
+import random, re, hashlib
+FCC = {**FCC_ESP, **FCC_BAS}
+ESPECIFICOS = {"pm", "cf", "penal", "especial", "adm"}
+
+def _ordenada(alts):
+    if all(re.match(r"^(I|II|III|IV|V)[ ,e]", x) for x in alts):
+        return True
+    nums = []
+    for x in alts:
+        m = re.match(r"^[^0-9]*([0-9][0-9.,]*)", x)
+        if not m:
+            return False
+        nums.append(float(m.group(1).replace(".", "").replace(",", ".") or 0))
+    return nums == sorted(nums) or nums == sorted(nums, reverse=True)
+
+def fcc_questoes(aid):
+    out = []
+    for q in FCC[aid]["q"]:
+        alts, c = list(q["alts"]), q["c"]
+        if not _ordenada(alts):
+            rnd = random.Random(int(hashlib.md5(q["t"].encode()).hexdigest(), 16))
+            ordem = list(range(5)); rnd.shuffle(ordem)
+            alts = [q["alts"][i] for i in ordem]; c = ordem.index(q["c"])
+        out.append(dict(t=q["t"], alts=alts, c=c, r=q["r"], a=[list(x) for x in q.get("a", [])]))
+    return out
 EXTRA = AULAS_PT + AULAS_RLM + AULAS_INFO + AULAS_CG
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
@@ -46,8 +73,7 @@ for mid, nome, desc, ids in MODULOS:
         out.append(dict(id=i, modulo=mid, titulo=a["titulo"], area=a["area"], base=a["base"], video=a["video"],
                         resumo=a["resumo"], pegadinhas=a["pegadinhas"], mapa=[[k, v] for k, v in a["mapa"].items()],
                         roteiro=" ".join(s[2] for s in a["slides"]),
-                        questoes=([dict(t=t, c=c, e=r, r=r, a=[list(x) for x in arts]) for t, c, r, arts in a["q"]] if "q" in a else
-                                  [dict(t=t, c=c, e=e, r=R[i][k][0], a=[[ref, txt] for ref, txt in R[i][k][1]]) for k, (t, c, e) in enumerate(Q.get(i, []))])))
+                        fcc=FCC[i]["fcc"], especifico=(mid in ESPECIFICOS), questoes=fcc_questoes(i)))
 assert len(out) == len(aulas), (len(out), len(aulas))
 # nome da lei ao lado do número (não altera títulos, roteiro nem o texto literal dos artigos)
 for x in out:
@@ -55,8 +81,10 @@ for x in out:
     x["resumo"] = [nomear(t) for t in x["resumo"]]
     x["pegadinhas"] = [nomear(t) for t in x["pegadinhas"]]
     x["mapa"] = [[nomear(k), [nomear(f) for f in v]] for k, v in x["mapa"]]
+    x["fcc"] = nomear(x["fcc"])
     for q in x["questoes"]:
-        q["t"], q["e"], q["r"] = nomear(q["t"]), nomear(q["e"]), nomear(q["r"])
+        q["t"], q["r"] = nomear(q["t"]), nomear(q["r"])
+        q["alts"] = [nomear(t) for t in q["alts"]]
         q["a"] = [[nomear(ref), txt] for ref, txt in q["a"]]
 mods = [dict(id=m, nome=n, desc=d, aulas=ids) for m, n, d, ids in MODULOS]
 DATA = json.dumps(dict(modulos=mods, aulas=out), ensure_ascii=False).replace("<", "\\u003c")
