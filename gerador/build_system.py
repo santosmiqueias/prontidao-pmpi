@@ -8,6 +8,7 @@ from data_rlm import AULAS_RLM
 from data_info import AULAS_INFO
 from data_cg import AULAS_CG
 from leis import nomear
+from mapas_extra import EXTRA as MAPA_EXTRA
 from fcc_esp import FCC_ESP
 from fcc_bas import FCC_BAS
 import random, re, hashlib
@@ -76,7 +77,18 @@ for mid, nome, desc, ids in MODULOS:
                         fcc=FCC[i]["fcc"], especifico=(mid in ESPECIFICOS), questoes=fcc_questoes(i)))
 assert len(out) == len(aulas), (len(out), len(aulas))
 # nome da lei ao lado do número (não altera títulos, roteiro nem o texto literal dos artigos)
+def _mesclar_mapa(mapa, extras):
+    mapa = [[k, list(v)] for k, v in mapa]
+    for ramo, itens in extras:
+        alvo = next((m for m in mapa if m[0] == ramo), None)
+        if alvo is None:
+            mapa.append([ramo, list(itens)])
+        else:
+            alvo[1] += [i for i in itens if i not in alvo[1]]
+    return mapa
+
 for x in out:
+    x["mapa"] = _mesclar_mapa(x["mapa"], MAPA_EXTRA.get(x["id"], []))
     x["base"] = nomear(x["base"])
     x["resumo"] = [nomear(t) for t in x["resumo"]]
     x["pegadinhas"] = [nomear(t) for t in x["pegadinhas"]]

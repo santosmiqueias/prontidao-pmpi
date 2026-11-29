@@ -7,19 +7,19 @@
   --bg:#f2f4fa; --surface:#ffffff; --ink:#111a33; --muted:#56617e; --line:#d8deec;
   --navy:#0c1f5c; --accent:#1d4fd6; --gold:#e8ae0c; --gold-soft:#fff5d6;
   --ok:#0f8a5f; --ok-soft:#e3f6ee; --bad:#c2322b; --bad-soft:#fde9e7;
-  --r0:#1d4fd6; --r1:#0f8a6a; --r2:#c2410c; --r3:#7c3aed; --r4:#b4235a;
+  --r0:#1d4fd6; --r1:#0f8a6a; --r2:#c2410c; --r3:#7c3aed; --r4:#b4235a; --r5:#0e7490; --r6:#a16207; --r7:#4d7c0f;
   --display:"Archivo","Segoe UI",system-ui,sans-serif; --body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg:#0a1024; --surface:#121a35; --ink:#e8ecf8; --muted:#9aa5c4; --line:#26305a;
   --navy:#0a1640; --accent:#7ea2ff; --gold:#f5c33b; --gold-soft:#2c260f;
   --ok:#4fd1a0; --ok-soft:#0f2c22; --bad:#ff8a80; --bad-soft:#3a1714;
-  --r0:#7ea2ff; --r1:#4fd1a8; --r2:#fb923c; --r3:#b794f6; --r4:#f472b6; color-scheme:dark } }
+  --r0:#7ea2ff; --r1:#4fd1a8; --r2:#fb923c; --r3:#b794f6; --r4:#f472b6; --r5:#22d3ee; --r6:#fbbf24; --r7:#a3e635; color-scheme:dark } }
 :root[data-theme="dark"] {
   --bg:#0a1024; --surface:#121a35; --ink:#e8ecf8; --muted:#9aa5c4; --line:#26305a;
   --navy:#0a1640; --accent:#7ea2ff; --gold:#f5c33b; --gold-soft:#2c260f;
   --ok:#4fd1a0; --ok-soft:#0f2c22; --bad:#ff8a80; --bad-soft:#3a1714;
-  --r0:#7ea2ff; --r1:#4fd1a8; --r2:#fb923c; --r3:#b794f6; --r4:#f472b6; color-scheme:dark }
+  --r0:#7ea2ff; --r1:#4fd1a8; --r2:#fb923c; --r3:#b794f6; --r4:#f472b6; --r5:#22d3ee; --r6:#fbbf24; --r7:#a3e635; color-scheme:dark }
 * { box-sizing:border-box }
 body { background:var(--bg); color:var(--ink); font:17px/1.55 var(--body) }
 body::before { content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px); z-index:10; background:var(--navy) }
@@ -93,7 +93,7 @@ h2 { font-weight:800; font-size:1.35rem; margin:36px 0 14px }
 .mm-head::before { content:""; width:10px; height:10px; border-radius:50%; background:var(--c); flex:none }
 .mm-leaves { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:6px }
 .mm-leaves li { font-size:.86rem; line-height:1.3; background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:5px 9px }
-.c0{--c:var(--r0)} .c1{--c:var(--r1)} .c2{--c:var(--r2)} .c3{--c:var(--r3)} .c4{--c:var(--r4)}
+.c0{--c:var(--r0)} .c1{--c:var(--r1)} .c2{--c:var(--r2)} .c3{--c:var(--r3)} .c4{--c:var(--r4)} .c5{--c:var(--r5)} .c6{--c:var(--r6)} .c7{--c:var(--r7)}
 /* fichas de resumo */
 .resumo-dica { margin:-6px 0 14px }
 .fichas { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:12px }
@@ -305,7 +305,7 @@ function viewAula(a) {
 
 /* ---------- mapa mental e fichas de resumo ---------- */
 function mapaMental(a) {
-  const ramos = a.mapa.map(([k, v], j) => `<div class="mm-br c${j % 5}"><div class="mm-head">${esc(k)}</div>
+  const ramos = a.mapa.map(([k, v], j) => `<div class="mm-br c${j % 8}"><div class="mm-head">${esc(k)}</div>
     <ul class="mm-leaves">${v.map(f => `<li>${esc(f)}</li>`).join("")}</ul></div>`);
   const meio = Math.ceil(ramos.length / 2);
   return `<div class="mm" role="img" aria-label="Mapa mental: ${esc(a.titulo)}">
