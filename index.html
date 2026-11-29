@@ -213,6 +213,10 @@ h2 { font-weight:800; font-size:1.35rem; margin:36px 0 14px }
 #colarProg { width:100%; max-width:640px; font:inherit; font-size:.85rem; padding:10px; border-radius:10px; border:1px solid var(--line); background:var(--surface); color:var(--ink) }
 .link-transf { display:inline-block; margin-top:8px; font-size:.86rem; font-weight:600; color:var(--accent) }
 .plan-transf { margin-top:8px }
+.aviso-claude { background:var(--gold-soft); border-bottom:1px solid var(--gold); padding-block:10px; padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px)) }
+.av-in { max-width:1440px; margin:0 auto; display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:space-between }
+.av-in p { margin:0; font-size:.93rem } .av-bt { display:flex; gap:8px; flex-wrap:wrap }
+.av-msg { flex-basis:100%; font-weight:600 } .av-msg textarea { display:block; width:100%; margin-top:6px; font-size:.8rem; padding:8px; border-radius:8px; border:1px solid var(--line); background:var(--surface); color:var(--ink) }
 details.rot { margin-top:24px; border:1px solid var(--line); border-radius:12px; background:var(--surface); padding:12px 16px; max-width:74ch }
 details.rot summary { cursor:pointer; font-weight:600 }
 .foot { display:flex; gap:10px; flex-wrap:wrap; justify-content:space-between; margin-top:36px; padding-top:20px; border-top:1px solid var(--line) }
@@ -247,6 +251,7 @@ details.rot summary { cursor:pointer; font-weight:600 }
     <a href="#plano" data-v="plano">Plano<span class="lg"> de estudo</span></a>
   </nav>
 </div></header>
+<div class="aviso-claude" id="avisoClaude" hidden></div>
 <div class="shell"><aside class="sidenav" id="side" aria-label="Módulos e aulas"></aside><div class="veu" id="veu" hidden></div><main id="app"></main></div>
 
 <script>
@@ -257,12 +262,12 @@ const ORDER = MODS.flatMap(m => m.aulas);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- progresso: conta do usuário (db), com cópia local de reserva ---------- */
-let P = { feitas:{}, resp:{}, marc:{}, erros:null, ultima:null, simulados:[] };
+let P = { feitas:{}, resp:{}, marc:{}, erros:null, ts:{}, ultima:null, simulados:[] };
 let dbDoc = null, syncState = "local";
 const LKEY = "pmpi-progresso-v1";
 try { const s = localStorage.getItem(LKEY); if (s) P = Object.assign(P, JSON.parse(s)); } catch (e) {}
 function migrarErros() {
-  P.marc = P.marc || {}; P.feitas = P.feitas || {}; P.resp = P.resp || {};
+  P.marc = P.marc || {}; P.feitas = P.feitas || {}; P.resp = P.resp || {}; P.ts = P.ts || {}; P.simulados = P.simulados || [];
   if (!P.erros) { P.erros = {}; for (const k in P.resp) if (P.resp[k] === false) P.erros[k] = Date.now(); }
   /* respostas do formato antigo de certo ou errado ("aula:n") viram a revisão rápida ("ce:aula:n") */
   for (const k of Object.keys(P.resp)) {
@@ -273,6 +278,34 @@ function migrarErros() {
 }
 migrarErros();
 let saveTimer = null;
+/* junta outro progresso ao atual: em cada questão ou aula vale a ação mais recente */
+function mesclar(r) {
+  r = r || {}; const rts = r.ts || {}, rr = r.resp || {}, rf = r.feitas || {};
+  let localMaisNovo = false;
+  for (const k of new Set([...Object.keys(rr), ...Object.keys(P.resp)])) {
+    const tR = rts[k] || 0, tP = P.ts[k] || 0;
+    if (!(k in rr)) { localMaisNovo = true; continue; }
+    if (!(k in P.resp) || tR > tP || (tR === tP && rr[k] === true && P.resp[k] === false)) {
+      P.resp[k] = rr[k]; if ((r.marc || {})[k] !== undefined) P.marc[k] = r.marc[k]; else delete P.marc[k]; if (tR) P.ts[k] = tR;
+    } else if (tP > tR || rr[k] !== P.resp[k]) localMaisNovo = true;
+  }
+  for (const id of new Set([...Object.keys(rf), ...Object.keys(P.feitas)])) {
+    const tk = "f:" + id, tR = rts[tk] || 0, tP = P.ts[tk] || 0;
+    if (!(id in rf)) { localMaisNovo = true; continue; }
+    if (!(id in P.feitas) || tR > tP || (tR === tP && rf[id] && !P.feitas[id])) { P.feitas[id] = rf[id]; if (tR) P.ts[tk] = tR; }
+    else if (tP > tR || rf[id] !== P.feitas[id]) localMaisNovo = true;
+  }
+  const vistos = new Set(), sims = [];
+  for (const s of [...(r.simulados || []), ...(P.simulados || [])]) { const c = JSON.stringify(s); if (!vistos.has(c)) { vistos.add(c); sims.push(s); } }
+  if (sims.length !== (P.simulados || []).length) localMaisNovo = localMaisNovo || sims.length > (r.simulados || []).length;
+  P.simulados = sims.slice(-20);
+  if (!P.ultima && r.ultima) P.ultima = r.ultima;
+  P.erros = Object.assign({}, r.erros || {}, P.erros || {});
+  migrarErros();
+  for (const k in P.resp) if (P.resp[k] === false && !P.erros[k]) P.erros[k] = P.ts[k] || Date.now();
+  for (const k in P.erros) if (P.resp[k] !== false) delete P.erros[k];
+  return localMaisNovo;
+}
 function save() {
   try { localStorage.setItem(LKEY, JSON.stringify(P)); } catch (e) {}
   if (!dbDoc) return;
@@ -292,20 +325,20 @@ function paintSync() {
     if (!id) return;
     const ref = db.doc("data/users/" + id + "/progresso");
     const snap = await ref.get();
-    if (snap.exists) {
-      const r = snap.data() || {};
-      P.feitas = Object.assign({}, r.feitas || {}, P.feitas);
-      P.resp = Object.assign({}, r.resp || {}, P.resp);
-      P.marc = Object.assign({}, r.marc || {}, P.marc || {});
-      if (!r.erros) { r.erros = {}; for (const k in r.resp || {}) if (r.resp[k] === false) r.erros[k] = Date.now(); }
-      P.erros = Object.assign({}, r.erros, P.erros || {});
-      for (const k in P.erros) if (P.resp[k] === true) delete P.erros[k];
-      migrarErros();
-      P.ultima = P.ultima || r.ultima || null;
-      P.simulados = (r.simulados || []).concat(P.simulados).slice(-20);
-    }
+    if (snap.exists) mesclar(snap.data());
     dbDoc = ref; syncState = "conta";
     save(); render();
+    /* outro aparelho salvou: junta sem recarregar a página */
+    ref.onSnapshot(s => {
+      if (!s.exists || s.metadata.hasPendingWrites) return;
+      const precisaSalvar = mesclar(s.data());
+      try { localStorage.setItem(LKEY, JSON.stringify(P)); } catch (e) {}
+      atualizarContador();
+      const h = location.hash.slice(1) || "inicio";
+      renderSide(h.startsWith("aula-") && byId[h.slice(5)] ? h.slice(5) : null);
+      if (h === "inicio") viewInicio();
+      if (precisaSalvar) save();
+    }, () => {});
   } catch (e) { syncState = "local"; paintSync(); }
 })();
 
@@ -440,7 +473,7 @@ function viewAula(a) {
   app.querySelectorAll(".tabs button").forEach(b => b.onclick = () => mostrar(b.dataset.aba));
   app.querySelectorAll("[data-ir]").forEach(b => b.onclick = () => { mostrar(b.dataset.ir); app.querySelector(".tabs").scrollIntoView({ behavior: "smooth", block: "start" }); });
   mostrar(abas.some(x => x[0] === aba) ? aba : "geral");
-  document.getElementById("done").onclick = () => { if (P.feitas[a.id]) delete P.feitas[a.id]; else P.feitas[a.id] = true; save(); renderSide(a.id); viewAula(a); };
+  document.getElementById("done").onclick = () => { P.feitas[a.id] = !P.feitas[a.id]; P.ts["f:" + a.id] = Date.now(); save(); renderSide(a.id); viewAula(a); };
   const kF = a.questoes.map((q, j) => "fcc:" + a.id + ":" + j), kC = a.revisao.map((q, j) => "ce:" + a.id + ":" + j);
   const atualizarPlacar = () => {
     document.getElementById("plFcc").innerHTML = placar(kF); document.getElementById("plCe").innerHTML = placar(kC);
@@ -488,7 +521,7 @@ function atualizarContador() {
   const n = nErros(); el.textContent = n; el.hidden = !n;
 }
 function registrar(key, ok, escolha) {
-  P.resp[key] = ok; P.marc[key] = escolha;
+  P.resp[key] = ok; P.marc[key] = escolha; P.ts[key] = Date.now();
   if (ok) delete P.erros[key]; else P.erros[key] = Date.now();
   save(); atualizarContador();
 }
@@ -624,15 +657,7 @@ function viewSimulado() {
   qe.onAnswer = ok => { feitas++; if (ok) { pts += 2; acE++; } if (feitas === 40) fim(); };
 }
 
-function mesclarProgresso(r) {
-  P.feitas = Object.assign({}, r.feitas || {}, P.feitas);
-  for (const k in r.resp || {}) if (!(k in P.resp) || (r.resp[k] === true && P.resp[k] === false)) { P.resp[k] = r.resp[k]; if ((r.marc || {})[k] !== undefined) P.marc[k] = r.marc[k]; }
-  P.erros = Object.assign({}, r.erros || {}, P.erros || {});
-  for (const k in r.resp || {}) if (P.resp[k] === false && !P.erros[k]) P.erros[k] = Date.now();
-  for (const k in P.erros) if (P.resp[k] === true) delete P.erros[k];
-  P.simulados = (r.simulados || []).concat(P.simulados || []).slice(-20);
-  migrarErros(); save();
-}
+function mesclarProgresso(r) { mesclar(r); save(); }
 function blocoTransferir() {
   return `<h2>Levar o progresso para outro lugar</h2>
   <p class="muted" style="max-width:70ch">O site no GitHub e a versão no Claude guardam o progresso separadamente, e cada navegador guarda o seu. Para juntar, copie o código no lugar onde você estudou e cole no outro. Nada se perde: o progresso dos dois lugares é somado.</p>
@@ -642,7 +667,7 @@ function blocoTransferir() {
   <div class="transf"><button class="btn ghost" id="importarProg" type="button">Juntar ao meu progresso</button><span class="muted" id="msgImportar"></span></div>`;
 }
 function ligarTransferir() {
-  const cod = () => btoa(unescape(encodeURIComponent(JSON.stringify({ v: 1, feitas: P.feitas, resp: P.resp, marc: P.marc, erros: P.erros, simulados: P.simulados }))));
+  const cod = () => btoa(unescape(encodeURIComponent(JSON.stringify({ v: 2, feitas: P.feitas, resp: P.resp, marc: P.marc, erros: P.erros, ts: P.ts, simulados: P.simulados }))));
   document.getElementById("copiarProg").onclick = () => {
     const c = cod(), msg = document.getElementById("msgCopiar");
     const fallback = () => { const ta = document.getElementById("colarProg"); ta.value = c; ta.select(); msg.textContent = "Código selecionado na caixa abaixo: copie com Ctrl + C (ou segure e copie no celular)."; };
@@ -691,6 +716,23 @@ function viewPlano() {
   ligarTransferir();
 }
 
+/* fora do Claude (site do GitHub): o progresso oficial fica na versão do Claude */
+const LINK_CLAUDE = "https://claude.ai/artifact/LHuX2z3Gi1q6QS2gQohZ5Z";
+if (!window.claude) {
+  const av = document.getElementById("avisoClaude"); av.hidden = false;
+  const tem = Object.keys(P.resp || {}).length + Object.values(P.feitas || {}).filter(Boolean).length;
+  av.innerHTML = `<div class="av-in"><p><b>Seu progresso oficial fica na versão do Claude</b>, salvo na sua conta e igual em todos os aparelhos. Aqui ele fica só neste navegador.</p>
+    <div class="av-bt">${tem ? `<button class="btn gold sm" id="levarProg" type="button">Levar meu progresso daqui</button>` : ""}<a class="btn sm" href="${LINK_CLAUDE}" target="_blank" rel="noopener">Abrir no Claude</a></div>
+    <p class="av-msg" id="avMsg" hidden></p></div>`;
+  const lv = document.getElementById("levarProg");
+  if (lv) lv.onclick = () => {
+    const c = btoa(unescape(encodeURIComponent(JSON.stringify({ v: 2, feitas: P.feitas, resp: P.resp, marc: P.marc, erros: P.erros, ts: P.ts, simulados: P.simulados }))));
+    const msg = document.getElementById("avMsg"); msg.hidden = false;
+    const passos = " Agora toque em Abrir no Claude, vá em Plano de estudo, cole o código e toque em Juntar ao meu progresso.";
+    const mostrar = () => { msg.innerHTML = "Copie o código abaixo:" + passos + `<textarea readonly rows="2">${c}</textarea>`; msg.querySelector("textarea").select(); };
+    try { navigator.clipboard.writeText(c).then(() => { msg.textContent = "Código copiado." + passos; }, mostrar); } catch (e) { mostrar(); }
+  };
+}
 render();
 </script>
 
