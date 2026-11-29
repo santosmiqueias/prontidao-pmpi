@@ -1,6 +1,6 @@
 # Prontidão PM-PI
 
-Sistema de estudo para o concurso de **Soldado da Polícia Militar do Piauí**. Tem 24 mini-aulas com vídeo, mapa mental, resumo, pegadinhas de prova e 95 questões de certo ou errado, além de um simulado e do registro de progresso.
+Sistema de estudo para o concurso de **Soldado da Polícia Militar do Piauí**. Cobre todo o edital com 58 mini-aulas em 10 módulos: vídeo, mapa mental, resumo, pegadinhas de prova e 231 questões de certo ou errado com resolução comentada (e o texto da lei, quando houver), além de simulado e registro de progresso.
 
 "Estar de prontidão" é estar pronto para a missão.
 
@@ -22,19 +22,23 @@ Para publicar como site, ative o GitHub Pages em *Settings → Pages → Deploy 
 | Legislação Especial e Direitos Humanos | Maria da Penha, ECA e Lei 9.099 · Abuso de autoridade, Pacote Anticrime, crimes ambientais e LAI · Carta da ONU, Pacto Civil e Convenção contra a Tortura |
 | Direito Administrativo | Organização, poderes, controle e improbidade |
 | Conhecimentos Regionais do Piauí | Formação histórica · Aspectos naturais · População, economia e espaço agrário · Questão ambiental |
-| Língua Portuguesa | Crase (amostra) |
-
-Ainda faltam: Língua Portuguesa (além da crase), Raciocínio Lógico e Matemática, Noções de Informática e Conhecimentos Gerais.
+| Língua Portuguesa | Interpretação e significação · Comunicação, variação e funções · Figuras e vícios de linguagem · Acentuação e ortografia · Morfologia · Sintaxe · Concordância · Regência · Crase · Pontuação |
+| Raciocínio Lógico e Matemática | Proposições e tabela-verdade · Negação e equivalências · Argumentação e diagramas · Conjuntos · Números, MMC e MDC · Frações, razão, proporção e regra de três · Porcentagem e juros · Geometria plana · Geometria espacial e medidas · Equações e sistemas · Funções · Matrizes e sistemas lineares · PA e PG · Combinatória e probabilidade |
+| Noções de Informática | Hardware · Windows 10 · Word 2019 · Excel 2019 · PowerPoint 2019 · Internet e navegadores |
+| Conhecimentos Gerais | Capitalismo, imperialismo e globalização · Blocos e organismos internacionais · Conflitos atuais e recursos naturais · Espaço brasileiro · Questão ambiental |
 
 ## Estrutura
 
 ```
 index.html          o sistema completo (abre direto no navegador)
-videos/             24 vídeos verticais das aulas (MP4)
+videos/             58 vídeos verticais das aulas (MP4)
 audios/             os mesmos áudios em MP3, para ouvir offline
 gerador/            conteúdo e scripts que geram tudo
   data.py           aulas de Constituição, Penal, Leis Especiais, Administrativo e PM (federal)
-  data2.py          aulas estaduais, Piauí, Português e todas as questões
+  data2.py          aulas estaduais, Piauí, crase e questões dessas aulas
+  data3.py          resoluções completas (com artigos) das questões de data.py e data2.py
+  data_pt.py, data_rlm.py, data_info.py, data_cg.py   módulos de Português, Matemática, Informática e Conhecimentos Gerais
+  build_mod.py      gera os vídeos de um desses módulos
   build_media.py    gera slides, narração e vídeos das aulas de data.py
   build_new.py      gera os vídeos das aulas de data2.py
   build_system.py   monta o index.html a partir do template
@@ -50,11 +54,12 @@ Requisitos: Python 3, `ffmpeg`, `pip install pillow edge-tts`.
 cd gerador
 python3 build_media.py    # vídeos das aulas de data.py
 python3 build_new.py      # vídeos das aulas de data2.py
+python3 build_mod.py data_pt AULAS_PT   # idem para data_rlm/AULAS_RLM, data_info/AULAS_INFO, data_cg/AULAS_CG
 cp out/*.mp4 ../videos/ && cp out/*.mp3 ../audios/
 python3 build_system.py   # atualiza ../index.html
 ```
 
-A narração usa a voz **Microsoft Francisca** (`pt-BR-FranciscaNeural`, velocidade +4%) pelo `edge-tts`.
+A narração usa a voz **Microsoft Francisca** (`pt-BR-FranciscaNeural`, velocidade −10%, com pausa entre as frases) pelo `edge-tts`.
 
 ## Fontes
 

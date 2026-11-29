@@ -225,9 +225,7 @@ function viewInicio() {
     return `<div class="mod"><h3>${esc(m.nome)}</h3><p>${esc(m.desc)} · ${f}/${m.aulas.length}</p><ol>${m.aulas.map(i =>
       `<li><a href="#aula-${i}"><span class="chk ${P.feitas[i] ? "done" : ""}">${P.feitas[i] ? "✓" : ""}</span>${esc(byId[i].titulo)}</a></li>`).join("")}</ol></div>`;
   }).join("")}</div>
-  <aside class="note"><h3>Ainda não está no sistema</h3>
-    <p style="margin:0">Estes blocos do edital ficam para os próximos módulos:</p>
-    <ul><li>Língua Portuguesa (além da crase)</li><li>Raciocínio Lógico e Matemática Básica</li><li>Noções de Informática</li><li>Conhecimentos Gerais</li></ul></aside>`;
+  `;
   paintSync();
 }
 
