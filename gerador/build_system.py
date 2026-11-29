@@ -1,0 +1,46 @@
+import os, sys, json
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from data import AULAS
+from data2 import NOVAS, Q
+ROOT = os.path.dirname(os.path.abspath(__file__))
+
+MODULOS = [
+ ("pm", "Legislação da PM", "Federal e estadual: o coração da prova específica",
+  ["ce-pi", "lei-3529", "estatuto-1", "estatuto-2", "cedme", "promocao", "pm-federal"]),
+ ("cf", "Constituição Federal", "Princípios, direitos, Estado e segurança pública",
+  ["cf-principios", "cf-direitos", "cf-estado", "cf-seguranca"]),
+ ("penal", "Direito Penal", "Lei penal, teoria do crime, penas e crimes em espécie",
+  ["penal-lei", "penal-crime", "penal-concurso", "penal-especie"]),
+ ("especial", "Legislação Especial e Direitos Humanos", "Leis penais especiais e tratados internacionais",
+  ["leg-especial", "leg-abuso", "tratados"]),
+ ("adm", "Direito Administrativo", "Organização, poderes, controle e improbidade", ["adm"]),
+ ("piaui", "Conhecimentos Regionais do Piauí", "História, natureza, sociedade e meio ambiente",
+  ["pi-historia", "pi-natureza", "pi-sociedade", "pi-ambiente"]),
+ ("pt", "Língua Portuguesa", "Amostra do módulo de Português", ["pt-crase"]),
+]
+
+aulas = {}
+for n, a in enumerate(AULAS, 1):
+    aulas[a["id"]] = dict(a, video=f"videos/{n:02d}-{a['id']}.mp4")
+for a in NOVAS:
+    aulas[a["id"]] = dict(a, video=f"videos/{a['id']}.mp4")
+out = []
+for mid, nome, desc, ids in MODULOS:
+    for i in ids:
+        a = aulas[i]
+        out.append(dict(id=i, modulo=mid, titulo=a["titulo"], area=a["area"], base=a["base"], video=a["video"],
+                        resumo=a["resumo"], pegadinhas=a["pegadinhas"], mapa=[[k, v] for k, v in a["mapa"].items()],
+                        roteiro=" ".join(s[2] for s in a["slides"]),
+                        questoes=[dict(t=t, c=c, e=e) for t, c, e in Q.get(i, [])]))
+assert len(out) == len(aulas), (len(out), len(aulas))
+mods = [dict(id=m, nome=n, desc=d, aulas=ids) for m, n, d, ids in MODULOS]
+DATA = json.dumps(dict(modulos=mods, aulas=out), ensure_ascii=False).replace("<", "\\u003c")
+nq = sum(len(a["questoes"]) for a in out)
+
+page = open(os.path.join(ROOT, "sistema_template.html"), encoding="utf-8").read()
+page = page.replace("/*__DATA__*/null", DATA).replace("__NAULAS__", str(len(out))).replace("__NQ__", str(nq))
+open(os.path.join(ROOT, "sistema-pmpi.html"), "w", encoding="utf-8").write(page)
+# versão independente (GitHub Pages): documento completo na raiz do repositório
+head = '<!doctype html>\n<html lang="pt-BR">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n</head>\n<body style="margin:0">\n'
+open(os.path.join(ROOT, "..", "index.html"), "w", encoding="utf-8").write(head + page + "\n</body>\n</html>\n")
+print("ok", len(out), "aulas", nq, "questões", len(page)//1024, "KB")
