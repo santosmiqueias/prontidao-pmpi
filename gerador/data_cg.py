@@ -185,7 +185,7 @@ resumo=[
  "Acordo de Paris: manter o aquecimento global bem abaixo de 2 °C em relação à era pré-industrial, buscando limitá-lo a 1,5 °C. Cada país apresenta suas metas (NDCs).",
  "O Brasil sediou a Rio-92, a Rio+20 (2012) e a COP30, realizada em Belém (PA) em 2025.",
  "Problemas no Brasil: desmatamento da Amazônia e do Cerrado, queimadas, garimpo ilegal, desertificação no semiárido, poluição de rios e falta de saneamento.",
- "Leis brasileiras: Política Nacional do Meio Ambiente (Lei 6.938/1981), Lei de Crimes Ambientais (9.605/1998), SNUC (Lei 9.985/2000), Política Nacional de Resíduos Sólidos (Lei 12.305/2010) e Código Florestal (Lei 12.651/2012, com APP e Reserva Legal).",
+ "Leis brasileiras: Política Nacional do Meio Ambiente (Lei 6.938/1981), Lei de Crimes Ambientais (Lei 9.605/1998), SNUC (Lei 9.985/2000), Política Nacional de Resíduos Sólidos (Lei 12.305/2010) e Código Florestal (Lei 12.651/2012, com APP e Reserva Legal).",
  "Desenvolvimento sustentável: atender às necessidades do presente sem comprometer as gerações futuras (Relatório Brundtland, 1987). A Agenda 2030 da ONU tem 17 Objetivos de Desenvolvimento Sustentável (ODS).",
 ],
 pegadinhas=[

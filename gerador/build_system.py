@@ -7,6 +7,7 @@ from data_pt import AULAS_PT
 from data_rlm import AULAS_RLM
 from data_info import AULAS_INFO
 from data_cg import AULAS_CG
+from leis import nomear
 EXTRA = AULAS_PT + AULAS_RLM + AULAS_INFO + AULAS_CG
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
@@ -48,6 +49,15 @@ for mid, nome, desc, ids in MODULOS:
                         questoes=([dict(t=t, c=c, e=r, r=r, a=[list(x) for x in arts]) for t, c, r, arts in a["q"]] if "q" in a else
                                   [dict(t=t, c=c, e=e, r=R[i][k][0], a=[[ref, txt] for ref, txt in R[i][k][1]]) for k, (t, c, e) in enumerate(Q.get(i, []))])))
 assert len(out) == len(aulas), (len(out), len(aulas))
+# nome da lei ao lado do número (não altera títulos, roteiro nem o texto literal dos artigos)
+for x in out:
+    x["base"] = nomear(x["base"])
+    x["resumo"] = [nomear(t) for t in x["resumo"]]
+    x["pegadinhas"] = [nomear(t) for t in x["pegadinhas"]]
+    x["mapa"] = [[nomear(k), [nomear(f) for f in v]] for k, v in x["mapa"]]
+    for q in x["questoes"]:
+        q["t"], q["e"], q["r"] = nomear(q["t"]), nomear(q["e"]), nomear(q["r"])
+        q["a"] = [[nomear(ref), txt] for ref, txt in q["a"]]
 mods = [dict(id=m, nome=n, desc=d, aulas=ids) for m, n, d, ids in MODULOS]
 DATA = json.dumps(dict(modulos=mods, aulas=out), ensure_ascii=False).replace("<", "\\u003c")
 nq = sum(len(a["questoes"]) for a in out)

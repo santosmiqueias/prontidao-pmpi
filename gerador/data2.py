@@ -46,7 +46,7 @@ slides=[
   "Na Constituição do Piauí, a segurança pública é exercida pela Polícia Civil, Polícia Militar e Corpo de Bombeiros. À PM cabe o policiamento ostensivo e a preservação da ordem pública. E o comando da PM é exercido, em princípio, por oficial da ativa do último posto da própria corporação."),
 ]),
 dict(id="lei-3529", area="Legislação Estadual", titulo="Organização Básica da PMPI (Lei 3.529/1977)",
-base="Lei Estadual nº 3.529/1977 e alterações (até a Lei 8.982/2026)",
+base="Lei Estadual nº 3.529/1977 (Organização Básica da PMPI), com as alterações até 2026",
 resumo=[
  "Art. 1º: a PMPI é força auxiliar, reserva do Exército, organizada com base na disciplina e na hierarquia, sob a autoridade do Governador, e destina-se à manutenção da ordem pública e da segurança interna do Estado.",
  "Art. 2º — competências: executar com exclusividade (ressalvadas as missões das Forças Armadas) o policiamento ostensivo fardado; atuar preventivamente, como força de dissuasão; atuar repressivamente em caso de perturbação da ordem, antes do eventual emprego das Forças Armadas; atender à convocação do Governo Federal em caso de guerra externa ou grave subversão da ordem.",
@@ -250,7 +250,7 @@ mapa={
  "Vencimentos":["Soldo, gratificações, adicionais","Indenizações: diárias, ajuda de custo","Hoje: subsídio (Lei 6.173/2012)"],
 },
 slides=[
- ("Promoção e Vencimentos", ["Lei Complementar 68/2006", "Decreto 12.422/2006", "Lei 5.378/2004"],
+ ("Promoção e Vencimentos", ["LC 68/2006: Promoção de Praças", "Decreto 12.422/2006:", "Regulamento de Promoção", "Lei 5.378/2004: Vencimentos"],
   "Nesta aula, a promoção de praças e o código de vencimentos da PM do Piauí."),
  ("Critérios de promoção", ["Antiguidade • Merecimento", "Post mortem: sem vaga", "Ressarcimento de preterição"],
   "As praças são promovidas por antiguidade, merecimento, post mortem e, em casos extraordinários, ressarcimento de preterição. Antiguidade e merecimento dependem de vaga. Post mortem não depende."),
@@ -520,7 +520,7 @@ Q = {
  ("O desvio de finalidade é espécie de abuso de poder.", True, "Abuso: excesso de poder e desvio de finalidade."),
 ],
 "pm-federal":[
- ("O policiamento ostensivo fardado é executado com exclusividade pelas Polícias Militares.", True, "DL 667/1969 e Lei 3.529/1977."),
+ ("O policiamento ostensivo fardado é executado com exclusividade pelas Polícias Militares.", True, "Decreto-Lei 667/1969 (reorganiza as Polícias Militares) e Lei 3.529/1977 (Organização Básica da PMPI)."),
  ("No R-200, policiamento ostensivo é aquele em que o policial é identificado de relance pela farda, equipamento ou viatura.", True, "Decreto 88.777/1983."),
  ("O controle e a coordenação federais das PMs cabem à Polícia Federal.", False, "Cabem ao Exército, pela Inspetoria-Geral das Polícias Militares (IGPM)."),
  ("A Lei 14.751/2023 é a Lei Orgânica Nacional das Polícias Militares e dos Corpos de Bombeiros Militares.", True, "Lei Orgânica Nacional."),

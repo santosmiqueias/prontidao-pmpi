@@ -317,7 +317,7 @@ slides=[
 ]),
 # ---------------------------------------------------------------- 9
 dict(id="leg-especial", area="Legislação Especial", titulo="Maria da Penha, ECA e Juizados (9.099)",
-base="Leis 11.340/2006, 8.069/1990 e 9.099/1995",
+base="Lei 11.340/2006 (Lei Maria da Penha), Lei 8.069/1990 (Estatuto da Criança e do Adolescente) e Lei 9.099/1995 (Lei dos Juizados Especiais)",
 resumo=[
  "Maria da Penha: violência doméstica e familiar contra a mulher é qualquer ação ou omissão baseada no gênero que cause morte, lesão, sofrimento físico, sexual ou psicológico e dano moral ou patrimonial; no âmbito da unidade doméstica, da família ou de relação íntima de afeto (não exige coabitação).",
  "Formas de violência (art. 7º): física, psicológica, sexual, patrimonial e moral.",
@@ -348,7 +348,7 @@ slides=[
   "Nesta aula, três leis especiais: Maria da Penha, Estatuto da Criança e do Adolescente e Juizados Especiais Criminais."),
  ("Maria da Penha", ["Violência baseada no GÊNERO", "Casa, família ou relação de afeto", "Não precisa morar junto", "5 formas de violência"],
   "A Lei Maria da Penha protege a mulher contra violência baseada no gênero, em casa, na família ou em relação íntima de afeto, mesmo sem morar junto. São cinco formas: física, psicológica, sexual, patrimonial e moral."),
- ("Pontos de prova", ["Não se aplica a Lei 9.099", "Proibida pena de cesta básica", "Descumprir medida protetiva:", "crime, 2 a 5 anos"],
+ ("Pontos de prova", ["Não se aplica a Lei dos Juizados", "(Lei 9.099/1995)", "Proibida pena de cesta básica", "Descumprir medida protetiva:", "crime, 2 a 5 anos"],
   "Nos casos de Maria da Penha não se aplica a Lei nove mil e noventa e nove, e é proibida pena de cesta básica. Descumprir medida protetiva é crime, com pena de dois a cinco anos. E o policial pode afastar o agressor do lar se não houver delegado disponível em município que não é sede de comarca."),
  ("ECA", ["Criança: até 12 anos incompletos", "Adolescente: 12 a 18", "Nada de compartimento fechado", "Internação: máximo 3 anos"],
   "No ECA, criança tem até doze anos incompletos e adolescente de doze a dezoito. O adolescente apreendido não pode ser levado em compartimento fechado da viatura. E a internação dura no máximo três anos."),
@@ -357,7 +357,7 @@ slides=[
 ]),
 # ---------------------------------------------------------------- 10
 dict(id="leg-abuso", area="Legislação Especial", titulo="Abuso de Autoridade, Anticrime, Ambiental e LAI",
-base="Leis 13.869/2019, 13.964/2019, 9.605/1998 e 12.527/2011",
+base="Lei 13.869/2019 (Lei de Abuso de Autoridade), Lei 13.964/2019 (Pacote Anticrime), Lei 9.605/1998 (Lei de Crimes Ambientais) e Lei 12.527/2011 (Lei de Acesso à Informação)",
 resumo=[
  "Abuso de autoridade (Lei 13.869/2019): sujeito ativo é qualquer agente público, servidor ou não. Exige finalidade específica: prejudicar outrem, beneficiar a si ou a terceiro, ou mero capricho ou satisfação pessoal (art. 1º, § 1º).",
  "A divergência na interpretação da lei ou na avaliação de fatos e provas NÃO configura abuso (art. 1º, § 2º).",
@@ -393,7 +393,7 @@ slides=[
 ]),
 # ---------------------------------------------------------------- 11
 dict(id="tratados", area="Direitos Humanos", titulo="Carta da ONU, Pacto Civil e Convenção contra a Tortura",
-base="Decretos 19.841/1945, 592/1992 e 40/1991",
+base="Decreto 19.841/1945 (Carta das Nações Unidas), Decreto 592/1992 (Pacto Internacional sobre Direitos Civis e Políticos) e Decreto 40/1991 (Convenção contra a Tortura)",
 resumo=[
  "Carta das Nações Unidas (1945; Decreto 19.841/1945): propósito central de manter a paz e a segurança internacionais, desenvolver relações amistosas entre as nações e promover a cooperação e os direitos humanos.",
  "Órgãos principais da ONU: Assembleia Geral, Conselho de Segurança, Conselho Econômico e Social, Conselho de Tutela, Corte Internacional de Justiça (Haia) e Secretariado.",
@@ -466,18 +466,18 @@ slides=[
   "Desde a lei catorze mil, duzentos e trinta, de dois mil e vinte e um, só existe improbidade dolosa. São três tipos: enriquecimento ilícito, lesão ao erário e violação de princípios. Bons estudos!"),
 ]),
 # ---------------------------------------------------------------- 13
-dict(id="pm-federal", area="Legislação da PM", titulo="DL 667/69, R-200 e Lei Orgânica (14.751/2023)",
-base="Decreto-Lei 667/1969; Decreto 88.777/1983 (R-200); Leis 13.954/2019 e 14.751/2023",
+dict(id="pm-federal", area="Legislação da PM", titulo="Decreto-Lei 667/1969, R-200 e Lei Orgânica Nacional das PMs",
+base="Decreto-Lei 667/1969 (reorganiza as Polícias Militares e os Corpos de Bombeiros); Decreto 88.777/1983 (R-200, Regulamento das Polícias Militares); Lei 13.954/2019 (Proteção Social dos Militares) e Lei 14.751/2023 (Lei Orgânica Nacional das Polícias Militares e Corpos de Bombeiros)",
 resumo=[
  "Decreto-Lei 667/1969: reorganiza as Polícias Militares e Corpos de Bombeiros Militares. As PMs são forças auxiliares, reserva do Exército, para a manutenção da ordem pública e da segurança interna nos Estados.",
  "O controle e a coordenação federais das PMs são feitos pelo Exército, por meio da Inspetoria-Geral das Polícias Militares (IGPM).",
- "Competências da PM no DL 667: executar com exclusividade o policiamento ostensivo fardado; atuar preventivamente onde se presuma possível a perturbação da ordem; atuar de forma repressiva em caso de perturbação da ordem; atender à convocação do Governo Federal em caso de guerra externa ou grave perturbação da ordem.",
- "Lei 13.954/2019: alterou o DL 667 e criou as normas gerais do sistema de proteção social dos militares dos Estados (inatividade e pensões), com regras como 35 anos de serviço, dos quais no mínimo 30 de atividade militar, e regras de transição.",
+ "Competências da PM no Decreto-Lei 667/1969: executar com exclusividade o policiamento ostensivo fardado; atuar preventivamente onde se presuma possível a perturbação da ordem; atuar de forma repressiva em caso de perturbação da ordem; atender à convocação do Governo Federal em caso de guerra externa ou grave perturbação da ordem.",
+ "Lei 13.954/2019: alterou o Decreto-Lei 667/1969 e criou as normas gerais do sistema de proteção social dos militares dos Estados (inatividade e pensões), com regras como 35 anos de serviço, dos quais no mínimo 30 de atividade militar, e regras de transição.",
  "R-200 (Decreto 88.777/1983): regulamento das PMs e CBMs. Traz os conceitos de ordem pública, manutenção da ordem pública, perturbação da ordem, grave perturbação e policiamento ostensivo.",
  "Policiamento ostensivo (R-200): ação policial exclusiva das PMs em que o policial ou a fração de tropa é identificado de relance, pela farda, pelo equipamento ou pela viatura.",
  "Tipos de policiamento ostensivo no R-200: geral, urbano e rural; de trânsito; florestal e de mananciais; rodoviário e ferroviário estaduais; portuário; fluvial e lacustre; radiopatrulha terrestre e aérea; segurança externa dos estabelecimentos penais; outros definidos em lei.",
  "Lei 14.751/2023 — Lei Orgânica Nacional das Polícias Militares e dos Corpos de Bombeiros Militares: normas gerais sobre organização, efetivo, garantias, direitos e deveres, com base na hierarquia e na disciplina. Reforça a polícia ostensiva, a preservação da ordem pública e a polícia judiciária militar.",
- "Atenção: os detalhes da Lei 14.751/2023 (estrutura de comando, requisitos de ingresso, direitos e vedações) cobram leitura do texto oficial; esta aula traz só a visão geral.",
+ "Atenção: os detalhes da Lei 14.751/2023 (Lei Orgânica Nacional das PMs), como estrutura de comando, requisitos de ingresso, direitos e vedações, cobram leitura do texto oficial; esta aula traz só a visão geral.",
 ],
 pegadinhas=[
  "Policiamento ostensivo FARDADO é exclusividade da PM.",
@@ -485,15 +485,15 @@ pegadinhas=[
  "Identificação \"de relance\" (pela farda, equipamento ou viatura) é a marca do policiamento ostensivo no R-200.",
 ],
 mapa={
- "DL 667/1969":["Reserva do Exército","Controle: IGPM","Policiamento ostensivo fardado exclusivo","Prevenir e reprimir perturbação"],
+ "Decreto-Lei 667/1969 (reorganiza as PMs)":["Reserva do Exército","Controle: IGPM","Policiamento ostensivo fardado exclusivo","Prevenir e reprimir perturbação"],
  "Lei 13.954/2019":["Proteção social dos militares estaduais","Inatividade e pensão","35 anos, 30 de atividade militar"],
  "R-200":["Conceito de ordem pública","Identificado de relance","Tipos de policiamento ostensivo"],
  "Lei 14.751/2023":["Lei Orgânica Nacional","Hierarquia e disciplina","Ostensivo e ordem pública","Polícia judiciária militar"],
 },
 slides=[
- ("Legislação federal da PM", ["Decreto-Lei 667", "Regulamento R-200", "Lei Orgânica 14.751"],
+ ("Legislação federal da PM", ["Decreto-Lei 667/1969:", "reorganiza as PMs", "R-200: Regulamento das PMs", "Lei 14.751: Lei Orgânica Nacional"],
   "Agora a legislação federal das polícias militares: decreto-lei seiscentos e sessenta e sete, o regulamento R duzentos e a nova lei orgânica nacional."),
- ("Decreto-Lei 667/1969", ["Forças auxiliares,", "reserva do Exército", "Controle federal: IGPM", "Ostensivo fardado: EXCLUSIVO"],
+ ("Decreto-Lei 667/1969", ["Reorganiza as PMs", "Forças auxiliares,", "reserva do Exército", "Controle federal: IGPM", "Ostensivo fardado: EXCLUSIVO"],
   "O decreto-lei seiscentos e sessenta e sete reorganizou as polícias militares como forças auxiliares e reserva do Exército. O controle e a coordenação são feitos pela Inspetoria-Geral das Polícias Militares. E o policiamento ostensivo fardado é exclusivo da polícia militar."),
  ("R-200", ["Policiamento ostensivo:", "identificado DE RELANCE", "pela farda, equipamento", "ou viatura"],
   "O R duzentos define policiamento ostensivo como a ação exclusiva da polícia militar em que o policial é identificado de relance, pela farda, pelo equipamento ou pela viatura. Ele também lista os tipos de policiamento, como trânsito, rodoviário, florestal e radiopatrulha."),
