@@ -2,6 +2,7 @@ import os, sys, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from data import AULAS
 from data2 import NOVAS, Q
+from data3 import R
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
 MODULOS = [
@@ -31,7 +32,7 @@ for mid, nome, desc, ids in MODULOS:
         out.append(dict(id=i, modulo=mid, titulo=a["titulo"], area=a["area"], base=a["base"], video=a["video"],
                         resumo=a["resumo"], pegadinhas=a["pegadinhas"], mapa=[[k, v] for k, v in a["mapa"].items()],
                         roteiro=" ".join(s[2] for s in a["slides"]),
-                        questoes=[dict(t=t, c=c, e=e) for t, c, e in Q.get(i, [])]))
+                        questoes=[dict(t=t, c=c, e=e, r=R[i][k][0], a=[[ref, txt] for ref, txt in R[i][k][1]]) for k, (t, c, e) in enumerate(Q.get(i, []))]))
 assert len(out) == len(aulas), (len(out), len(aulas))
 mods = [dict(id=m, nome=n, desc=d, aulas=ids) for m, n, d, ids in MODULOS]
 DATA = json.dumps(dict(modulos=mods, aulas=out), ensure_ascii=False).replace("<", "\\u003c")
