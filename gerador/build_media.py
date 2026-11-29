@@ -1,4 +1,4 @@
-import os, sys, subprocess, textwrap
+import os, re, sys, subprocess, textwrap
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -48,17 +48,37 @@ def slide(aula, idx, total, title, body, path):
     d.text((W / 2, H - 135), lbl, font=f, fill=NAVY, anchor="mm")
     im.save(path)
 
+VOZ, VELOCIDADE, PAUSA = "pt-BR-FranciscaNeural", "-10%", 0.45  # pausa em segundos entre frases
+
+def falar(texto, destino):
+    """Gera uma frase com edge-tts (com até 4 tentativas)."""
+    proxy = ["--proxy", os.environ["HTTPS_PROXY"]] if os.environ.get("HTTPS_PROXY") else []
+    for _ in range(4):
+        r = subprocess.run(["edge-tts", *proxy, "--voice", VOZ, f"--rate={VELOCIDADE}",
+                            "--text", texto, "--write-media", destino], capture_output=True)
+        if r.returncode == 0 and os.path.exists(destino) and os.path.getsize(destino) > 1000: return
+    raise RuntimeError("tts falhou: " + texto[:40])
+
+def narrar(texto, destino, base):
+    """Fala frase por frase, com uma pausa curta entre elas, para a voz não emendar as palavras."""
+    frases = [f.strip() for f in re.split(r"(?<=[.!?])\s+", texto) if f.strip()]
+    partes = []
+    for k, f in enumerate(frases):
+        p = os.path.join(TMP, f"{base}-f{k}.mp3"); falar(f, p); partes.append(p)
+    entradas, filtro = [], ""
+    for k, p in enumerate(partes):
+        entradas += ["-i", p]
+        filtro += f"[{k}:a]aresample=24000,apad=pad_dur={PAUSA}[a{k}];"
+    filtro += "".join(f"[a{k}]" for k in range(len(partes))) + f"concat=n={len(partes)}:v=0:a=1[out]"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *entradas, "-filter_complex", filtro,
+                    "-map", "[out]", "-c:a", "libmp3lame", "-q:a", "3", destino], check=True)
+
 def build(n, aula):
     tag = aula.get("tag") or f"{n:02d}-{aula['id']}"; parts = []
     for i, (t, body, narr) in enumerate(aula["slides"]):
         png, wav, mp4 = [os.path.join(TMP, f"{tag}-{i}.{e}") for e in ("png", "voz.mp3", "mp4")]
         slide(aula, i + 1, len(aula["slides"]), t, body, png)
-        for tent in range(4):
-            proxy = ["--proxy", os.environ["HTTPS_PROXY"]] if os.environ.get("HTTPS_PROXY") else []
-            r = subprocess.run(["edge-tts", *proxy, "--voice", "pt-BR-FranciscaNeural",
-                                "--rate=+4%", "--text", narr, "--write-media", wav], capture_output=True)
-            if r.returncode == 0 and os.path.getsize(wav) > 1000: break
-        else: raise RuntimeError("tts falhou: " + tag)
+        narrar(narr, wav, f"{tag}-{i}")
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-framerate", "25", "-i", png, "-i", wav,
                         "-af", "apad=pad_dur=0.9,aresample=44100", "-shortest", "-c:v", "libx264", "-tune", "stillimage",
                         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", mp4], check=True)
