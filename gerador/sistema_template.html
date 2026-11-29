@@ -182,6 +182,26 @@ h2 { font-weight:800; font-size:1.35rem; margin:36px 0 14px }
 .fccbox { background:var(--surface); border:1px solid var(--line); border-left:5px solid var(--accent); border-radius:14px; padding:16px 20px }
 .fccbox h3 { font:800 1.05rem var(--display); margin:0 0 6px; color:var(--accent) }
 .fccbox p { margin:0 } .fccbox .peso-nota { margin-top:8px; font-size:.88rem; font-weight:600; color:var(--muted) }
+.q-top { display:flex; justify-content:space-between; gap:10px; align-items:flex-start }
+.q-top .q-aula { margin:0 0 6px }
+.st { display:inline-block; font:700 .76rem var(--display); border-radius:999px; padding:3px 10px; white-space:nowrap }
+.st-ok { background:var(--ok-soft); color:var(--ok) } .st-er { background:var(--bad-soft); color:var(--bad) }
+.q.feita { border-style:dashed }
+.ver-res { margin-top:8px } .ver-res summary { cursor:pointer; font-weight:700; color:var(--accent); font-size:.92rem }
+.refazer { margin-top:10px; border:1.5px solid var(--accent); background:transparent; color:var(--accent); border-radius:8px; padding:6px 14px; font-weight:700; font-size:.9rem }
+.foi-caderno { color:var(--bad); font-weight:600 }
+.saiu { margin:10px 0 0; font-weight:700; color:var(--ok) }
+.placar { display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; margin:-4px 0 14px; font-size:.9rem; color:var(--muted) }
+.placar b { color:var(--ink) } .pl-a { color:var(--ok); font-weight:600 } .pl-e { color:var(--bad); font-weight:700; text-decoration:none } .pl-e:hover { text-decoration:underline }
+.tab-feitas { font:700 .7rem var(--body); background:var(--ok-soft); color:var(--ok); border-radius:999px; padding:2px 7px; margin-left:4px; vertical-align:middle }
+.nav .cont { display:inline-grid; place-items:center; min-width:20px; height:20px; padding:0 6px; border-radius:999px; background:#e5484d; color:#fff; font:700 .72rem var(--display); margin-left:4px }
+.nav .cont[hidden] { display:none }
+@media (max-width:640px) { .nav .lg { display:none } .nav a[data-v="erros"] { text-transform:capitalize } .bar .brand small { display:none } .nav { gap:2px } .nav a, .nav-aulas { padding:5px 8px; font-size:.86rem } }
+.atalho-erros { display:inline-block; margin-top:14px; font-weight:700; color:var(--bad); text-decoration:none }
+.filtro { display:flex; gap:10px; align-items:center; margin:18px 0 8px } .filtro select { font:inherit; padding:8px 10px; border-radius:10px; border:1px solid var(--line); background:var(--surface); color:var(--ink) }
+.grupo-erros h2 { display:flex; flex-wrap:wrap; gap:4px 10px; align-items:baseline } .grupo-erros h2 a { color:var(--ink); text-decoration:none } .grupo-erros h2 a:hover { color:var(--accent) }
+.grupo-erros h2 small { font:600 .85rem var(--body); color:var(--muted) }
+.vazio { margin-top:22px; background:var(--surface); border:1px dashed var(--line); border-radius:16px; padding:22px; max-width:640px } .vazio p { margin:0 0 6px }
 details.rot { margin-top:24px; border:1px solid var(--line); border-radius:12px; background:var(--surface); padding:12px 16px; max-width:74ch }
 details.rot summary { cursor:pointer; font-weight:600 }
 .foot { display:flex; gap:10px; flex-wrap:wrap; justify-content:space-between; margin-top:36px; padding-top:20px; border-top:1px solid var(--line) }
@@ -212,7 +232,8 @@ details.rot summary { cursor:pointer; font-weight:600 }
     <button class="nav-aulas" id="abrirAulas" type="button" aria-controls="side" aria-expanded="false">☰ Aulas</button>
     <a href="#inicio" data-v="inicio">Início</a>
     <a href="#simulado" data-v="simulado">Simulado</a>
-    <a href="#plano" data-v="plano">Plano de estudo</a>
+    <a href="#erros" data-v="erros"><span class="lg">Caderno de </span>erros <span class="cont" id="nErros" hidden>0</span></a>
+    <a href="#plano" data-v="plano">Plano<span class="lg"> de estudo</span></a>
   </nav>
 </div></header>
 <div class="shell"><aside class="sidenav" id="side" aria-label="Módulos e aulas"></aside><div class="veu" id="veu" hidden></div><main id="app"></main></div>
@@ -225,10 +246,15 @@ const ORDER = MODS.flatMap(m => m.aulas);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- progresso: conta do usuário (db), com cópia local de reserva ---------- */
-let P = { feitas:{}, resp:{}, ultima:null, simulados:[] };
+let P = { feitas:{}, resp:{}, marc:{}, erros:null, ultima:null, simulados:[] };
 let dbDoc = null, syncState = "local";
 const LKEY = "pmpi-progresso-v1";
 try { const s = localStorage.getItem(LKEY); if (s) P = Object.assign(P, JSON.parse(s)); } catch (e) {}
+function migrarErros() {
+  P.marc = P.marc || {};
+  if (!P.erros) { P.erros = {}; for (const k in P.resp) if (P.resp[k] === false) P.erros[k] = Date.now(); }
+}
+migrarErros();
 let saveTimer = null;
 function save() {
   try { localStorage.setItem(LKEY, JSON.stringify(P)); } catch (e) {}
@@ -253,6 +279,10 @@ function paintSync() {
       const r = snap.data() || {};
       P.feitas = Object.assign({}, r.feitas || {}, P.feitas);
       P.resp = Object.assign({}, r.resp || {}, P.resp);
+      P.marc = Object.assign({}, r.marc || {}, P.marc || {});
+      if (!r.erros) { r.erros = {}; for (const k in r.resp || {}) if (r.resp[k] === false) r.erros[k] = Date.now(); }
+      P.erros = Object.assign({}, r.erros, P.erros || {});
+      for (const k in P.erros) if (P.resp[k] === true) delete P.erros[k];
       P.ultima = P.ultima || r.ultima || null;
       P.simulados = (r.simulados || []).concat(P.simulados).slice(-20);
     }
@@ -285,12 +315,14 @@ document.getElementById("abrirAulas").onclick = () => { const ab = !document.bod
 document.getElementById("veu").onclick = fecharAulas;
 function render() {
   const h = location.hash.slice(1) || "inicio";
+  atualizarContador();
   fecharAulas();
   renderSide(h.startsWith("aula-") && byId[h.slice(5)] ? h.slice(5) : null);
   document.querySelectorAll(".nav a").forEach(a => a.classList.toggle("on", h === a.dataset.v));
   if (h.startsWith("aula-") && byId[h.slice(5)]) return viewAula(byId[h.slice(5)]);
   if (h === "simulado") return viewSimulado();
   if (h === "plano") return viewPlano();
+  if (h === "erros") return viewErros();
   viewInicio();
 }
 addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
@@ -319,6 +351,7 @@ function viewInicio() {
         <div><b>${s.resp}</b><span>questões feitas</span></div>
         <div><b>${taxa}</b><span>de acertos</span></div>
       </div>
+      ${nErros() ? `<a class="atalho-erros" href="#erros">✗ ${nErros()} ${nErros() === 1 ? "questão" : "questões"} no caderno de erros →</a>` : ""}
       <p class="sync" id="sync" style="margin:14px 0 0"></p>
     </div>
   </section>
@@ -368,9 +401,11 @@ function viewAula(a) {
   </section>
   <section class="painel-aba" data-aba="questoes">
     <h2 class="sec-q">Questões no estilo FCC <small>${a.questoes.length} de múltipla escolha</small></h2>
+    <div class="placar" id="plFcc"></div>
     <div class="qs" id="qs"></div>
     <details class="revisao" ${a.revisao.length ? "" : "hidden"}><summary>Revisão rápida: certo ou errado <small>${a.revisao.length} afirmações</small></summary>
       <p class="muted">Afirmações curtas para fixar o conteúdo. A prova da FCC é de múltipla escolha, mas julgar frases ajuda a encontrar a alternativa certa mais rápido.</p>
+      <div class="placar" id="plCe"></div>
       <div class="qs" id="qce"></div></details>
   </section>
   <div class="foot">
@@ -387,29 +422,16 @@ function viewAula(a) {
   app.querySelectorAll("[data-ir]").forEach(b => b.onclick = () => { mostrar(b.dataset.ir); app.querySelector(".tabs").scrollIntoView({ behavior: "smooth", block: "start" }); });
   mostrar(abas.some(x => x[0] === aba) ? aba : "geral");
   document.getElementById("done").onclick = () => { if (P.feitas[a.id]) delete P.feitas[a.id]; else P.feitas[a.id] = true; save(); renderSide(a.id); viewAula(a); };
-  renderQs(document.getElementById("qs"), a.questoes.map((q, j) => ({ q, key: "fcc:" + a.id + ":" + j })), true);
-  renderCE(document.getElementById("qce"), a.revisao.map((q, j) => ({ q, key: "ce:" + a.id + ":" + j })));
-}
-
-function renderCE(box, list) {
-  box.innerHTML = "";
-  list.forEach(({ q, key }, n) => {
-    const d = document.createElement("div"); d.className = "q ce";
-    d.innerHTML = `<p class="enun"><b>${n + 1}.</b> ${esc(q.t)}</p><div class="ce-opts"><button data-v="1">Certo</button><button data-v="0">Errado</button></div>`;
-    d.querySelectorAll(".ce-opts button").forEach(b => b.onclick = () => {
-      const ok = (b.dataset.v === "1") === q.c;
-      d.classList.add(ok ? "certo" : "errado");
-      d.querySelectorAll(".ce-opts button").forEach(x => { x.disabled = true; if ((x.dataset.v === "1") === q.c) x.classList.add("gab"); });
-      if (!ok) b.classList.add("marcada");
-      const law = (q.a || []).map(([ref, txt]) => `<blockquote><cite>${esc(ref)}</cite><p>${esc(txt)}</p></blockquote>`).join("");
-      const fb = document.createElement("div"); fb.className = "fb";
-      fb.innerHTML = `<p class="veredito"><b>${ok ? "Acertou." : "Errou."}</b> Gabarito: ${q.c ? "CERTO" : "ERRADO"}.</p>
-        <div class="resol"><span class="rot-lbl">Resolução</span><p>${esc(q.r)}</p></div>${law ? `<div class="lei"><span class="rot-lbl">O que diz a lei</span>${law}</div>` : ""}`;
-      d.appendChild(fb);
-      P.resp[key] = ok; save();
-    });
-    box.appendChild(d);
-  });
+  const kF = a.questoes.map((q, j) => "fcc:" + a.id + ":" + j), kC = a.revisao.map((q, j) => "ce:" + a.id + ":" + j);
+  const atualizarPlacar = () => {
+    document.getElementById("plFcc").innerHTML = placar(kF); document.getElementById("plCe").innerHTML = placar(kC);
+    const feitas = [...kF, ...kC].filter(k => k in P.resp).length;
+    app.querySelector('.tabs button[data-aba="questoes"]').innerHTML = `Questões (${nq})${feitas ? ` <span class="tab-feitas">${feitas} feitas</span>` : ""}`;
+  };
+  renderLista(document.getElementById("qs"), a.questoes.map((q, j) => ({ q, key: kF[j], aula: a, tipo: "fcc" })), { anterior: true, onAnswer: atualizarPlacar });
+  renderLista(document.getElementById("qce"), a.revisao.map((q, j) => ({ q, key: kC[j], aula: a, tipo: "ce" })), { anterior: true, onAnswer: atualizarPlacar });
+  app.addEventListener("click", ev => { if (ev.target.closest(".refazer")) setTimeout(atualizarPlacar, 0); });
+  atualizarPlacar();
 }
 
 /* ---------- mapa mental e fichas de resumo ---------- */
@@ -435,35 +457,112 @@ function ficha(x, k) {
   return `<li class="ficha"><span class="ficha-n">${k + 1}</span><div>${tit ? `<h4>${realcar(esc(tit))}</h4>` : ""}<p>${realcar(esc(corpo))}</p></div></li>`;
 }
 
-function renderQs(box, list, keep) {
-  box.innerHTML = "";
-  list.forEach(({ q, key, aula }, n) => {
-    const d = document.createElement("div"); d.className = "q";
-    d.innerHTML = `${aula ? `<p class="q-aula">${esc(aula.titulo)}${aula.especifico ? ' <span class="peso">peso 2</span>' : ""}</p>` : ""}
-      <p class="enun"><b>${n + 1}.</b> ${esc(q.t).replace(/\n/g, "<br>")}</p>
-      <ol class="alts">${q.alts.map((x, k) => `<li><button data-k="${k}"><span class="letra">${"ABCDE"[k]}</span><span>${esc(x)}</span></button></li>`).join("")}</ol>`;
-    d.querySelectorAll(".alts button").forEach(b => b.onclick = () => {
-      const k = +b.dataset.k, ok = k === q.c;
-      d.classList.add(ok ? "certo" : "errado");
-      d.querySelectorAll(".alts button").forEach((x, m) => { x.disabled = true; if (m === q.c) x.classList.add("gab"); });
-      if (!ok) b.classList.add("marcada");
-      const old = d.querySelector(".antes"); if (old) old.remove();
-      const law = (q.a || []).map(([ref, txt]) => `<blockquote><cite>${esc(ref)}</cite><p>${esc(txt)}</p></blockquote>`).join("");
-      const fb = document.createElement("div"); fb.className = "fb";
-      fb.innerHTML = `<p class="veredito"><b>${ok ? "Acertou." : "Errou."}</b> Gabarito: letra ${"ABCDE"[q.c]}.</p>
-        <div class="resol"><span class="rot-lbl">Resolução</span><p>${esc(q.r)}</p></div>
-        ${law ? `<div class="lei"><span class="rot-lbl">O que diz a lei</span>${law}</div>` : ""}`;
-      d.appendChild(fb);
-      P.resp[key] = ok; save();
-      if (box.onAnswer) box.onAnswer(ok, aula);
-    });
-    if (keep && key in P.resp) {
-      const tag = document.createElement("p"); tag.className = "fb muted antes";
-      tag.textContent = P.resp[key] ? "Você já acertou esta antes." : "Você errou esta antes. Tente de novo.";
-      d.appendChild(tag);
-    }
-    box.appendChild(d);
+/* ---------- questões: registro, marcação das já feitas e caderno de erros ---------- */
+const QIDX = {};
+AULAS.forEach(a => {
+  a.questoes.forEach((q, j) => QIDX["fcc:" + a.id + ":" + j] = { q, aula: a, tipo: "fcc" });
+  a.revisao.forEach((q, j) => QIDX["ce:" + a.id + ":" + j] = { q, aula: a, tipo: "ce" });
+});
+function nErros() { return Object.keys(P.erros || {}).filter(k => QIDX[k]).length; }
+function atualizarContador() {
+  const el = document.getElementById("nErros"); if (!el) return;
+  const n = nErros(); el.textContent = n; el.hidden = !n;
+}
+function registrar(key, ok, escolha) {
+  P.resp[key] = ok; P.marc[key] = escolha;
+  if (ok) delete P.erros[key]; else P.erros[key] = Date.now();
+  save(); atualizarContador();
+}
+function placar(keys) {
+  const feitas = keys.filter(k => k in P.resp), ac = feitas.filter(k => P.resp[k]).length, er = keys.filter(k => P.erros[k]).length;
+  if (!feitas.length) return `<span class="pl-v">Nenhuma feita ainda</span>`;
+  return `<span class="pl-f"><b>${feitas.length}</b> de ${keys.length} feitas</span><span class="pl-a">✓ ${ac} acertos</span>${er ? `<a class="pl-e" href="#erros">✗ ${er} no caderno de erros</a>` : ""}`;
+}
+function feedback(q, tipo, ok) {
+  const law = (q.a || []).map(([ref, txt]) => `<blockquote><cite>${esc(ref)}</cite><p>${esc(txt)}</p></blockquote>`).join("");
+  const gab = tipo === "fcc" ? `letra ${"ABCDE"[q.c]}` : (q.c ? "CERTO" : "ERRADO");
+  return { veredito: `<p class="veredito"><b>${ok ? "Acertou." : "Errou."}</b> Gabarito: ${gab}.${ok ? "" : ' <span class="foi-caderno">Foi para o caderno de erros.</span>'}</p>`,
+           corpo: `<div class="resol"><span class="rot-lbl">Resolução</span><p>${esc(q.r)}</p></div>${law ? `<div class="lei"><span class="rot-lbl">O que diz a lei</span>${law}</div>` : ""}` };
+}
+function montarQuestao(item, n, opts) {
+  const { q, key, aula, tipo } = item;
+  const d = document.createElement("div"); d.className = "q" + (tipo === "ce" ? " ce" : "");
+  d.dataset.key = key;
+  const opcoes = tipo === "fcc"
+    ? `<ol class="alts">${q.alts.map((x, k) => `<li><button data-v="${k}"><span class="letra">${"ABCDE"[k]}</span><span>${esc(x)}</span></button></li>`).join("")}</ol>`
+    : `<div class="ce-opts"><button data-v="1">Certo</button><button data-v="0">Errado</button></div>`;
+  d.innerHTML = `<div class="q-top">${opts.mostrarAula ? `<p class="q-aula">${esc(aula.titulo)}${aula.especifico ? ' <span class="peso">peso 2</span>' : ""}</p>` : "<span></span>"}<span class="q-status"></span></div>
+    <p class="enun"><b>${n}.</b> ${esc(q.t).replace(/\n/g, "<br>")}</p>${opcoes}`;
+  const botoes = [...d.querySelectorAll(tipo === "fcc" ? ".alts button" : ".ce-opts button")];
+  const valor = b => tipo === "fcc" ? +b.dataset.v : b.dataset.v === "1";
+  const pintar = (escolha, ok) => {
+    d.classList.add(ok ? "certo" : "errado");
+    botoes.forEach(b => { b.disabled = true; if (valor(b) === q.c) b.classList.add("gab"); if (!ok && escolha !== undefined && valor(b) === escolha) b.classList.add("marcada"); });
+  };
+  botoes.forEach(b => b.onclick = () => {
+    const escolha = valor(b), ok = escolha === q.c;
+    pintar(escolha, ok);
+    const f = feedback(q, tipo, ok), fb = document.createElement("div"); fb.className = "fb";
+    fb.innerHTML = f.veredito + f.corpo; d.appendChild(fb);
+    registrar(key, ok, escolha);
+    if (opts.onAnswer) opts.onAnswer(ok, aula);
   });
+  if (opts.anterior && key in P.resp) {
+    const ok = P.resp[key];
+    pintar(P.marc[key], ok);
+    d.classList.add("feita");
+    d.querySelector(".q-status").innerHTML = ok ? '<span class="st st-ok">✓ Feita: acertou</span>' : '<span class="st st-er">✗ Feita: errou · no caderno</span>';
+    const f = feedback(q, tipo, ok), fb = document.createElement("div"); fb.className = "fb";
+    fb.innerHTML = `<details class="ver-res"><summary>Ver resolução</summary>${f.corpo}</details><button class="refazer" type="button">↻ Refazer</button>`;
+    d.appendChild(fb);
+    fb.querySelector(".refazer").onclick = () => d.replaceWith(montarQuestao(item, n, Object.assign({}, opts, { anterior: false })));
+  }
+  return d;
+}
+function renderLista(box, itens, opts) {
+  box.innerHTML = "";
+  itens.forEach((it, i) => box.appendChild(montarQuestao(it, (opts.inicio || 1) + i, opts)));
+}
+function renderQs(box, list, keep) {
+  renderLista(box, list.map(x => Object.assign({ tipo: "fcc" }, x)), { anterior: keep, mostrarAula: !keep, onAnswer: (ok, aula) => box.onAnswer && box.onAnswer(ok, aula) });
+}
+function renderCE(box, list) {
+  renderLista(box, list.map(x => Object.assign({ tipo: "ce" }, x)), { anterior: true, mostrarAula: false });
+}
+
+let filtroErros = "todos";
+function viewErros() {
+  const todos = Object.keys(P.erros || {}).filter(k => QIDX[k]).map(k => Object.assign({ key: k }, QIDX[k]));
+  const itens = todos.filter(x => filtroErros === "todos" || x.aula.modulo === filtroErros)
+    .sort((a, b) => ORDER.indexOf(a.aula.id) - ORDER.indexOf(b.aula.id) || a.key.localeCompare(b.key, undefined, { numeric: true }));
+  const porMod = {}; todos.forEach(x => porMod[x.aula.modulo] = (porMod[x.aula.modulo] || 0) + 1);
+  app.innerHTML = `
+  <p class="eyebrow">Caderno de erros</p>
+  <h1>${todos.length ? `${todos.length} ${todos.length === 1 ? "questão para refazer" : "questões para refazer"}` : "Nenhuma questão errada"}</h1>
+  <p class="muted" style="max-width:70ch">Toda questão que você erra, nas aulas ou no simulado, vem para cá. Refaça com calma e leia a resolução: quando você acerta, a questão sai do caderno.</p>
+  ${todos.length ? `<div class="filtro"><label for="fMod">Mostrar:</label><select id="fMod"><option value="todos">Todos os módulos (${todos.length})</option>
+    ${MODS.filter(m => porMod[m.id]).map(m => `<option value="${m.id}" ${filtroErros === m.id ? "selected" : ""}>${esc(m.nome)} (${porMod[m.id]})</option>`).join("")}</select></div>` : `
+    <div class="vazio"><p><b>Seu caderno está vazio.</b></p><p class="muted">Responda às questões das aulas ou faça um simulado. As que você errar aparecem aqui, separadas por aula.</p>
+    <div class="row"><a class="btn" href="#simulado">Fazer um simulado</a><a class="btn ghost" href="#inicio">Ir para as aulas</a></div></div>`}
+  <div id="gruposErros"></div>`;
+  const sel = document.getElementById("fMod");
+  if (sel) { sel.value = filtroErros in porMod || filtroErros === "todos" ? filtroErros : "todos"; sel.onchange = () => { filtroErros = sel.value; viewErros(); }; }
+  const g = document.getElementById("gruposErros");
+  let atual = null, box = null, n = 0;
+  itens.forEach(it => {
+    if (it.aula.id !== atual) {
+      atual = it.aula.id; n = 0;
+      const sec = document.createElement("section"); sec.className = "grupo-erros";
+      sec.innerHTML = `<h2><a href="#aula-${it.aula.id}">${esc(it.aula.titulo)}</a> <small>${esc(MODS.find(m => m.id === it.aula.modulo).nome)}</small></h2><div class="qs"></div>`;
+      g.appendChild(sec); box = sec.querySelector(".qs");
+    }
+    n++;
+    box.appendChild(montarQuestao(it, n, { anterior: false, mostrarAula: false }));
+  });
+  g.querySelectorAll(".q").forEach(el => el.addEventListener("click", ev => {
+    if (!ev.target.closest(".alts button, .ce-opts button")) return;
+    setTimeout(() => { if (!P.erros[el.dataset.key]) { const tag = document.createElement("p"); tag.className = "saiu"; tag.textContent = "✓ Saiu do caderno de erros."; el.appendChild(tag); } }, 0);
+  }));
 }
 
 function sortear(lista, n) {
