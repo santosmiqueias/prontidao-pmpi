@@ -4,6 +4,8 @@ Sistema de estudo para o concurso de **Soldado da Polícia Militar do Piauí**. 
 
 "Estar de prontidão" é estar pronto para a missão.
 
+**Acesse o sistema:** https://santosmiqueias.github.io/prontidao-pmpi/
+
 ## Como usar
 
 Abra o `index.html` no navegador. Não precisa instalar nada. O progresso fica salvo no próprio navegador.
