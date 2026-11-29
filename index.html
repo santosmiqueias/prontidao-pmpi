@@ -209,6 +209,10 @@ h2 { font-weight:800; font-size:1.35rem; margin:36px 0 14px }
 .grupo-erros h2 { display:flex; flex-wrap:wrap; gap:4px 10px; align-items:baseline } .grupo-erros h2 a { color:var(--ink); text-decoration:none } .grupo-erros h2 a:hover { color:var(--accent) }
 .grupo-erros h2 small { font:600 .85rem var(--body); color:var(--muted) }
 .vazio { margin-top:22px; background:var(--surface); border:1px dashed var(--line); border-radius:16px; padding:22px; max-width:640px } .vazio p { margin:0 0 6px }
+.transf { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:8px }
+#colarProg { width:100%; max-width:640px; font:inherit; font-size:.85rem; padding:10px; border-radius:10px; border:1px solid var(--line); background:var(--surface); color:var(--ink) }
+.link-transf { display:inline-block; margin-top:8px; font-size:.86rem; font-weight:600; color:var(--accent) }
+.plan-transf { margin-top:8px }
 details.rot { margin-top:24px; border:1px solid var(--line); border-radius:12px; background:var(--surface); padding:12px 16px; max-width:74ch }
 details.rot summary { cursor:pointer; font-weight:600 }
 .foot { display:flex; gap:10px; flex-wrap:wrap; justify-content:space-between; margin-top:36px; padding-top:20px; border-top:1px solid var(--line) }
@@ -258,8 +262,14 @@ let dbDoc = null, syncState = "local";
 const LKEY = "pmpi-progresso-v1";
 try { const s = localStorage.getItem(LKEY); if (s) P = Object.assign(P, JSON.parse(s)); } catch (e) {}
 function migrarErros() {
-  P.marc = P.marc || {};
+  P.marc = P.marc || {}; P.feitas = P.feitas || {}; P.resp = P.resp || {};
   if (!P.erros) { P.erros = {}; for (const k in P.resp) if (P.resp[k] === false) P.erros[k] = Date.now(); }
+  /* respostas do formato antigo de certo ou errado ("aula:n") viram a revisão rápida ("ce:aula:n") */
+  for (const k of Object.keys(P.resp)) {
+    if (!/^[a-z0-9-]+:\d+$/.test(k)) continue;
+    const novo = "ce:" + k;
+    if (!(novo in P.resp)) { P.resp[novo] = P.resp[k]; if (P.resp[k] === false) P.erros[novo] = P.erros[k] || Date.now(); }
+  }
 }
 migrarErros();
 let saveTimer = null;
@@ -290,6 +300,7 @@ function paintSync() {
       if (!r.erros) { r.erros = {}; for (const k in r.resp || {}) if (r.resp[k] === false) r.erros[k] = Date.now(); }
       P.erros = Object.assign({}, r.erros, P.erros || {});
       for (const k in P.erros) if (P.resp[k] === true) delete P.erros[k];
+      migrarErros();
       P.ultima = P.ultima || r.ultima || null;
       P.simulados = (r.simulados || []).concat(P.simulados).slice(-20);
     }
@@ -360,6 +371,7 @@ function viewInicio() {
       </div>
       ${nErros() ? `<a class="atalho-erros" href="#erros">✗ ${nErros()} ${nErros() === 1 ? "questão" : "questões"} no caderno de erros →</a>` : ""}
       <p class="sync" id="sync" style="margin:14px 0 0"></p>
+      <a class="link-transf" href="#plano">Estudou em outro lugar? Junte o progresso</a>
     </div>
   </section>
   <h2>Módulos</h2>
@@ -612,6 +624,42 @@ function viewSimulado() {
   qe.onAnswer = ok => { feitas++; if (ok) { pts += 2; acE++; } if (feitas === 40) fim(); };
 }
 
+function mesclarProgresso(r) {
+  P.feitas = Object.assign({}, r.feitas || {}, P.feitas);
+  for (const k in r.resp || {}) if (!(k in P.resp) || (r.resp[k] === true && P.resp[k] === false)) { P.resp[k] = r.resp[k]; if ((r.marc || {})[k] !== undefined) P.marc[k] = r.marc[k]; }
+  P.erros = Object.assign({}, r.erros || {}, P.erros || {});
+  for (const k in r.resp || {}) if (P.resp[k] === false && !P.erros[k]) P.erros[k] = Date.now();
+  for (const k in P.erros) if (P.resp[k] === true) delete P.erros[k];
+  P.simulados = (r.simulados || []).concat(P.simulados || []).slice(-20);
+  migrarErros(); save();
+}
+function blocoTransferir() {
+  return `<h2>Levar o progresso para outro lugar</h2>
+  <p class="muted" style="max-width:70ch">O site no GitHub e a versão no Claude guardam o progresso separadamente, e cada navegador guarda o seu. Para juntar, copie o código no lugar onde você estudou e cole no outro. Nada se perde: o progresso dos dois lugares é somado.</p>
+  <div class="transf"><button class="btn" id="copiarProg" type="button">Copiar meu código de progresso</button><span class="muted" id="msgCopiar"></span></div>
+  <label for="colarProg" class="muted" style="display:block;margin:14px 0 6px">Colar um código vindo de outro lugar:</label>
+  <textarea id="colarProg" rows="3" placeholder="Cole aqui o código"></textarea>
+  <div class="transf"><button class="btn ghost" id="importarProg" type="button">Juntar ao meu progresso</button><span class="muted" id="msgImportar"></span></div>`;
+}
+function ligarTransferir() {
+  const cod = () => btoa(unescape(encodeURIComponent(JSON.stringify({ v: 1, feitas: P.feitas, resp: P.resp, marc: P.marc, erros: P.erros, simulados: P.simulados }))));
+  document.getElementById("copiarProg").onclick = () => {
+    const c = cod(), msg = document.getElementById("msgCopiar");
+    const fallback = () => { const ta = document.getElementById("colarProg"); ta.value = c; ta.select(); msg.textContent = "Código selecionado na caixa abaixo: copie com Ctrl + C (ou segure e copie no celular)."; };
+    try { navigator.clipboard.writeText(c).then(() => msg.textContent = "Código copiado. Agora cole no outro lugar.", fallback); } catch (e) { fallback(); }
+  };
+  document.getElementById("importarProg").onclick = () => {
+    const msg = document.getElementById("msgImportar");
+    try {
+      const r = JSON.parse(decodeURIComponent(escape(atob(document.getElementById("colarProg").value.trim()))));
+      const antes = Object.keys(P.feitas).length + Object.keys(P.resp).length;
+      mesclarProgresso(r);
+      const depois = Object.keys(P.feitas).length + Object.keys(P.resp).length;
+      msg.textContent = `Pronto: ${depois - antes} registros novos juntados ao seu progresso.`;
+      renderSide(null); atualizarContador();
+    } catch (e) { msg.textContent = "Não consegui ler esse código. Copie de novo, sem cortar nenhuma parte, e cole aqui."; }
+  };
+}
 function viewPlano() {
   app.innerHTML = `
   <div class="plan">
@@ -639,7 +687,8 @@ function viewPlano() {
     <li><a href="https://www.ibge.gov.br/cidades-e-estados/pi/" target="_blank" rel="noopener">IBGE: Piauí, Censo 2022</a></li>
   </ul>
   <p class="muted" style="margin-top:18px">As leis mudam. Antes da prova, confira se houve alteração recente, principalmente no Estatuto, no Código de Ética e no art. 144 da Constituição.</p>
-  </div>`;
+  </div><div class="plan-transf">${blocoTransferir()}</div>`;
+  ligarTransferir();
 }
 
 render();
